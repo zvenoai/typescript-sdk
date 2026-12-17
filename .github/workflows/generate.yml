@@ -1,0 +1,33 @@
+name: Generate SDK
+
+# Перегенерирует src/ из fern/openapi.yml на ветке, где поменялась спека или настройки генерации,
+# и коммитит результат в ту же ветку.
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - fern/**
+      - scripts/generate.sh
+      - .github/workflows/generate.yml
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g fern-api@5.252.2
+      - run: scripts/generate.sh
+      - name: Commit generated code
+        run: |
+          git config user.name "zvenoai-sdk-bot"
+          git config user.email "support@zveno.ai"
+          git add -A src REFERENCE.md
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "chore: regenerate SDK from fern/openapi.yml"
+          git push
