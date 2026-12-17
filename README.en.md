@@ -152,6 +152,11 @@ const client = new ZvenoAIClient({
 
 Every method takes `{ timeoutInSeconds, maxRetries, abortSignal, headers }` as its second argument. For the raw response with headers use `await client.chat.send({...}).withRawResponse()`.
 
+## Known limitations in 0.1
+
+- `audio.transcribe` parses JSON responses only: use `response_format: "json"` or `"verbose_json"`. `text`, `srt` and `vtt` will come in a later release.
+- `messages.send` (Anthropic Messages compatibility) has no streaming yet. Use `chat.sendStream` or `responses.sendStream` for streams.
+
 ## Versioning
 
 The SDK follows [semver](https://semver.org/). While on `0.x`, a minor release may change the public surface; changes are listed in the [CHANGELOG](https://github.com/zvenoai/typescript-sdk/blob/main/CHANGELOG.md).
@@ -164,4 +169,4 @@ The SDK follows [semver](https://semver.org/). While on `0.x`, a minor release m
 
 ## License
 
-MIT
+Apache-2.0
