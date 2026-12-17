@@ -77,6 +77,34 @@ describe('ZvenoAI SDK', () => {
     expect(server.last.json.stream).toBe(true);
   });
 
+  it('streams Responses events until [DONE], including error events', async () => {
+    server.on(
+      'POST',
+      '/v1/responses',
+      new SSE([
+        { type: 'response.created', sequence_number: 0 },
+        { type: 'response.output_text.delta', sequence_number: 1, output_index: 0, content_index: 0, delta: 'при' },
+        { type: 'response.output_text.delta', sequence_number: 2, output_index: 0, content_index: 0, delta: 'вет' },
+        { type: 'error', error: { code: 'rate_limit_exceeded', message: 'slow down' } },
+      ]),
+    );
+    const client = new ZvenoAIClient({ apiKey: 'k', baseUrl: server.url });
+    const events: ZvenoAI.ResponsesStreamEvent[] = [];
+    for await (const e of await client.responses.sendStream({ model: 'm/x', input: 'hi' })) {
+      events.push(e);
+    }
+    expect(events.map((e) => e.type)).toEqual([
+      'response.created',
+      'response.output_text.delta',
+      'response.output_text.delta',
+      'error',
+    ]);
+    expect(events.map((e) => e.delta ?? '').join('')).toBe('привет');
+    expect(events.at(-1)?.error?.message).toBe('slow down');
+    expect(server.last.json.stream).toBe(true);
+    expect(server.last.json.input).toBe('hi');
+  });
+
   it('reads key, generation and model providers', async () => {
     server.on('GET', '/v1/key', { data: KEY });
     server.on('GET', '/v1/generation', {

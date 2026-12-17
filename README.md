@@ -152,6 +152,11 @@ const client = new ZvenoAIClient({
 
 Вторым аргументом любого метода передаются `{ timeoutInSeconds, maxRetries, abortSignal, headers }`. Сырой ответ с заголовками — `await client.chat.send({...}).withRawResponse()`.
 
+## Известные ограничения 0.1
+
+- `audio.transcribe` разбирает только JSON-ответ: используйте `response_format: "json"` или `"verbose_json"`. Форматы `text`, `srt` и `vtt` придут в SDK позже.
+- `messages.send` (совместимость с Anthropic Messages) пока без стриминга. Для потока используйте `chat.sendStream` или `responses.sendStream`.
+
 ## Версии
 
 SDK следует [semver](https://semver.org/lang/ru/). Пока версия `0.x`, минорный выпуск может менять публичный интерфейс; изменения описаны в [CHANGELOG](https://github.com/zvenoai/typescript-sdk/blob/main/CHANGELOG.md).
