@@ -2,7 +2,7 @@
 
 [English](https://github.com/zvenoai/typescript-sdk/blob/main/README.en.md) · [Справочник методов](https://github.com/zvenoai/typescript-sdk/blob/main/REFERENCE.md)
 
-Официальный SDK [ZvenoAI](https://zveno.ai): сотни моделей (Claude, GPT, Gemini, DeepSeek, Qwen и другие) через один ключ, оплата в рублях. Типизированный клиент для всех публичных методов API: чат, Responses, Anthropic Messages, эмбеддинги, rerank, изображения, видео, распознавание речи, файлы, модерация, каталог моделей с ценами в рублях, баланс, расход ключа и стоимость каждой генерации.
+Официальный SDK [ZvenoAI](https://zveno.ai): сотни моделей (Claude, GPT, Gemini, DeepSeek, Qwen и другие) через один ключ, оплата в рублях. Типизированный клиент для всех публичных методов API: чат, Responses, Anthropic Messages, эмбеддинги, изображения, видео, распознавание речи, файлы, модерация, каталог моделей с ценами в рублях, баланс, расход ключа и стоимость каждой генерации.
 
 SDK генерируется из OpenAPI-спецификации ZvenoAI, поэтому типы запросов и ответов совпадают с API. Зависимостей нет: только `fetch`.
 
@@ -115,7 +115,7 @@ for (const m of page.data) console.log(m.id, m.context_length, m.price_in_per_1k
 | `client.responses.send()` | Responses API |
 | `client.messages.send()` | Anthropic Messages API |
 | `client.embeddings.generate()` | Эмбеддинги |
-| `client.rerank.rerank()` | Переранжирование документов по запросу |
+| `client.rerank.rerank()` | Переранжирование документов по запросу. Пока недоступно: API отвечает 501 |
 | `client.images.generate()` | Генерация изображений |
 | `client.videos.create()`, `get()`, `getContent()` | Генерация видео |
 | `client.audio.transcribe()` | Распознавание речи |
@@ -154,6 +154,7 @@ const client = new ZvenoAIClient({
 
 ## Известные ограничения 0.1
 
+- `rerank` пока недоступен: API отвечает 501. Метод останется в SDK и заработает без обновления, когда его включат.
 - `audio.transcribe` разбирает только JSON-ответ: используйте `response_format: "json"` или `"verbose_json"`. Форматы `text`, `srt` и `vtt` придут в SDK позже.
 - `messages.send` (совместимость с Anthropic Messages) пока без стриминга. Для потока используйте `chat.sendStream` или `responses.sendStream`.
 

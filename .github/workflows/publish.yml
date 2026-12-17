@@ -17,6 +17,8 @@ jobs:
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
+      # Trusted publishing требует npm >= 11.5.1, а с Node 22 идёт npm 10
+      - run: npm install -g npm@^11.5.1 && npm --version
       - name: Tag matches package version
         run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
       - run: npm ci
