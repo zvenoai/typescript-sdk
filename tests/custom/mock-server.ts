@@ -1,0 +1,79 @@
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+
+export interface RecordedRequest {
+  method: string;
+  path: string;
+  query: URLSearchParams;
+  headers: Record<string, string | string[] | undefined>;
+  json: any;
+}
+
+/** Ответ сервера в виде потока событий. */
+export class SSE {
+  constructor(readonly events: unknown[]) {}
+}
+
+/** Локальный мок-сервер ZvenoAI: записывает запросы и отдаёт заданные ответы. */
+export class MockServer {
+  readonly requests: RecordedRequest[] = [];
+  private routes = new Map<string, { status: number; body: unknown }>();
+  private server: Server;
+  url = '';
+
+  constructor() {
+    this.server = createServer((req, res) => {
+      const chunks: Buffer[] = [];
+      req.on('data', (c) => chunks.push(c));
+      req.on('end', () => {
+        const u = new URL(req.url ?? '/', 'http://localhost');
+        const raw = Buffer.concat(chunks).toString();
+        this.requests.push({
+          method: req.method ?? '',
+          path: u.pathname,
+          query: u.searchParams,
+          headers: req.headers,
+          json: raw ? JSON.parse(raw) : undefined,
+        });
+        const route = this.routes.get(`${req.method} ${u.pathname}`) ?? {
+          status: 404,
+          body: { error: { code: 404, message: 'not found' } },
+        };
+        if (route.body instanceof SSE) {
+          res.writeHead(route.status, { 'content-type': 'text/event-stream' });
+          res.end(route.body.events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join('') + 'data: [DONE]\n\n');
+          return;
+        }
+        res.writeHead(route.status, { 'content-type': 'application/json' });
+        res.end(JSON.stringify(route.body));
+      });
+    });
+  }
+
+  async start(): Promise<this> {
+    await new Promise<void>((resolve) => this.server.listen(0, '127.0.0.1', resolve));
+    this.url = `http://127.0.0.1:${(this.server.address() as AddressInfo).port}`;
+    return this;
+  }
+
+  stop(): Promise<void> {
+    return new Promise((resolve) => this.server.close(() => resolve()));
+  }
+
+  on(method: string, path: string, body: unknown, status = 200): void {
+    this.routes.set(`${method} ${path}`, { status, body });
+  }
+
+  get last(): RecordedRequest {
+    return this.requests[this.requests.length - 1]!;
+  }
+}
+
+export const CHAT_COMPLETION = {
+  id: 'gen-1',
+  object: 'chat.completion',
+  created: 1,
+  model: 'anthropic/claude-sonnet-4.5',
+  choices: [{ index: 0, message: { role: 'assistant', content: 'ок' }, finish_reason: 'stop' }],
+  usage: { prompt_tokens: 3, completion_tokens: 1, total_tokens: 4 },
+};
