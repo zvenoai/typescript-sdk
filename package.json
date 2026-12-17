@@ -2,7 +2,7 @@
   "name": "zvenoai",
   "version": "0.1.0",
   "description": "Official TypeScript/JavaScript SDK for ZvenoAI: hundreds of AI models behind one API key, billed in rubles",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "ZvenoAI <support@zveno.ai>",
   "homepage": "https://zveno.ai",
   "repository": {
@@ -30,7 +30,7 @@
     },
     "./package.json": "./package.json"
   },
-  "files": ["dist", "README.md", "README.en.md", "REFERENCE.md", "LICENSE"],
+  "files": ["dist", "README.md", "README.en.md", "REFERENCE.md", "LICENSE", "NOTICE"],
   "sideEffects": false,
   "engines": {
     "node": ">=18"
