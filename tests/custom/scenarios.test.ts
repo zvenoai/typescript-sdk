@@ -1,0 +1,121 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ZvenoAI, ZvenoAIClient, ZvenoAIEnvironment, ZvenoAIError } from '../../src';
+import { CHAT_COMPLETION, MockServer, SSE } from './mock-server';
+
+let server: MockServer;
+beforeEach(async () => {
+  server = await new MockServer().start();
+});
+afterEach(async () => {
+  vi.unstubAllEnvs();
+  await server.stop();
+});
+
+const messages = [{ role: 'user' as const, content: 'hi' }];
+const KEY = {
+  label: 'prod',
+  limit: null,
+  limit_reset: null,
+  limit_remaining: null,
+  include_byok_in_limit: false,
+  usage: 150.5,
+  usage_daily: 1,
+  usage_weekly: 2,
+  usage_monthly: 3,
+  byok_usage: 0,
+  byok_usage_daily: 0,
+  byok_usage_weekly: 0,
+  byok_usage_monthly: 0,
+  is_free_tier: false,
+  is_management_key: false,
+  is_provisioning_key: false,
+  expires_at: null,
+  rate_limit: { requests: -1, interval: '10s', note: 'deprecated' },
+  currency: 'RUB',
+  balance: 1000,
+};
+
+describe('ZvenoAI SDK', () => {
+  it('targets production and reads ZVENOAI_API_KEY', async () => {
+    expect(ZvenoAIEnvironment.Production).toBe('https://api.zveno.ai');
+    vi.stubEnv('ZVENOAI_API_KEY', 'zv-env');
+    server.on('GET', '/v1/key', { data: KEY });
+    await new ZvenoAIClient({ baseUrl: server.url }).key.get();
+    expect(server.last.headers['authorization']).toBe('Bearer zv-env');
+  });
+
+  it('sends typed provider routing and fallback models in chat', async () => {
+    server.on('POST', '/v1/chat/completions', CHAT_COMPLETION);
+    const client = new ZvenoAIClient({ apiKey: 'zv-test', baseUrl: server.url });
+    const out = await client.chat.send({
+      model: 'anthropic/claude-sonnet-4.5',
+      models: ['openai/gpt-5'],
+      messages,
+      provider: { zdr: true, sort: 'price', max_price: { prompt: 0.5 } },
+    });
+    expect(out.choices[0]!.message.content).toBe('ок');
+    expect(server.last.json.provider).toEqual({ zdr: true, sort: 'price', max_price: { prompt: 0.5 } });
+    expect(server.last.json.models).toEqual(['openai/gpt-5']);
+    expect(server.last.headers['authorization']).toBe('Bearer zv-test');
+  });
+
+  it('streams chat chunks', async () => {
+    const chunk = (content: string) => ({
+      id: 'g',
+      object: 'chat.completion.chunk',
+      created: 1,
+      model: 'm/x',
+      choices: [{ index: 0, delta: { content }, finish_reason: null }],
+    });
+    server.on('POST', '/v1/chat/completions', new SSE([chunk('при'), chunk('вет')]));
+    const client = new ZvenoAIClient({ apiKey: 'k', baseUrl: server.url });
+    let text = '';
+    for await (const c of await client.chat.sendStream({ model: 'm/x', messages })) {
+      text += c.choices[0]?.delta?.content ?? '';
+    }
+    expect(text).toBe('привет');
+    expect(server.last.json.stream).toBe(true);
+  });
+
+  it('reads key, generation and model providers', async () => {
+    server.on('GET', '/v1/key', { data: KEY });
+    server.on('GET', '/v1/generation', {
+      data: { id: 'gen-1', model: 'openai/gpt-5', provider: 'openai', total_cost: '1.2345', currency: 'RUB', created_at: 'x', status: 'success' },
+    });
+    server.on('GET', '/v1/models/anthropic/claude-sonnet-4.5/providers', {
+      model_id: '1',
+      model_slug: 'anthropic/claude-sonnet-4.5',
+      model_name: 'Claude Sonnet 4.5',
+      providers: [{ id: 'p1', provider: 'anthropic', provider_model_id: 'c', updated_at: 'x' }],
+    });
+    const client = new ZvenoAIClient({ apiKey: 'k', baseUrl: server.url });
+    expect((await client.key.get()).data.balance).toBe(1000);
+    const gen = await client.generations.get({ id: 'gen-1' });
+    expect(server.last.query.get('id')).toBe('gen-1');
+    expect(gen.data.total_cost).toBe('1.2345');
+    const providers = await client.models.listProviders({ vendor: 'anthropic', model: 'claude-sonnet-4.5' });
+    expect(providers.providers[0]!.provider).toBe('anthropic');
+  });
+
+  it('lists models with catalogue filters', async () => {
+    server.on('GET', '/v1/models', { object: 'list', data: [] });
+    const client = new ZvenoAIClient({ apiKey: 'k', baseUrl: server.url });
+    await client.models.list({ search: 'claude', model_type: 'chat', per_page: 10 });
+    expect(Object.fromEntries(server.last.query)).toEqual({ search: 'claude', model_type: 'chat', per_page: '10' });
+  });
+
+  it('raises PaymentRequiredError on 402 with error metadata', async () => {
+    server.on(
+      'POST',
+      '/v1/chat/completions',
+      { error: { code: 402, message: 'Недостаточно средств', metadata: { reason: 'insufficient_balance' } } },
+      402,
+    );
+    const client = new ZvenoAIClient({ apiKey: 'k', baseUrl: server.url, maxRetries: 0 });
+    const err = await client.chat.send({ model: 'm/x', messages }).catch((e: any) => e);
+    expect(err).toBeInstanceOf(ZvenoAI.PaymentRequiredError);
+    expect(err).toBeInstanceOf(ZvenoAIError);
+    expect(err.statusCode).toBe(402);
+    expect(err.body.error.metadata.reason).toBe('insufficient_balance');
+  });
+});
