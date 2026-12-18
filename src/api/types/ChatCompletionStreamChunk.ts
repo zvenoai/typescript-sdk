@@ -24,6 +24,8 @@ export interface ChatCompletionStreamChunk {
     usage?: ZvenoAI.ChatUsage | undefined;
     /** Debug payload; when present it is emitted before token chunks and choices is empty. */
     debug?: ZvenoAI.ChatDebugInfo | undefined;
+    /** Ошибка посреди потока. Приходит в последнем чанке вместе с finish_reason "error"; HTTP-статус уже 200 */
+    error?: ZvenoAI.StreamErrorObject | undefined;
 }
 
 export namespace ChatCompletionStreamChunk {
