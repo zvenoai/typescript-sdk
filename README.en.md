@@ -42,9 +42,12 @@ const stream = await client.chat.sendStream({
   messages: [{ role: 'user', content: 'Write a haiku about Moscow' }],
 });
 for await (const chunk of stream) {
+  if (chunk.error) throw new Error(`stream failed: ${chunk.error.message}`);
   process.stdout.write(chunk.choices[0]?.delta?.content ?? '');
 }
 ```
+
+If an error happens mid-stream, the HTTP status is already 200: it arrives as the last chunk with `finish_reason: "error"` and `chunk.error`. Check it, or a cut-off answer looks like a success.
 
 `client.responses.send()` and `client.responses.sendStream()` work the same way.
 

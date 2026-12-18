@@ -42,9 +42,12 @@ const stream = await client.chat.sendStream({
   messages: [{ role: 'user', content: 'Напиши хайку про Москву' }],
 });
 for await (const chunk of stream) {
+  if (chunk.error) throw new Error(`stream failed: ${chunk.error.message}`);
   process.stdout.write(chunk.choices[0]?.delta?.content ?? '');
 }
 ```
+
+Если ошибка случится посреди потока, HTTP-статус уже 200: она придёт последним чанком с `finish_reason: "error"` и полем `chunk.error`. Проверяйте его, иначе оборванный ответ выглядит как успешный.
 
 Так же работают `client.responses.send()` и `client.responses.sendStream()`.
 

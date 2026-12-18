@@ -2,6 +2,7 @@
 
 ## 0.2.0
 
+- Chat streaming: a mid-stream error is typed as `chunk.error` on the last chunk (`finish_reason: "error"`); README shows how to check it.
 - `messages.sendStream`: streaming for the Anthropic Messages API, typed events (`message_start`, `content_block_delta`, `message_delta`, `message_stop` and others).
 - README: `rerank` is marked unavailable until the API supports it (it answers 501).
 - License changed to Apache-2.0.
