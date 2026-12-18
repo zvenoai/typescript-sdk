@@ -1049,6 +1049,101 @@ await client.key.get();
 </details>
 
 ## Messages
+<details><summary><code>client.messages.<a href="/src/api/resources/messages/client/Client.ts">sendStream</a>({ ...params }) -> core.Stream&lt;ZvenoAI.AnthropicMessagesStreamEvent&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Создает запрос к LLM-модели через Anthropic Messages API.
+Совместим с Anthropic SDK и Claude Code — можно использовать любой Anthropic SDK,
+указав `base_url: "https://api.zveno.ai"`.
+
+Поддерживает:
+- Обычный и streaming (`stream: true`) режимы
+- Tool use (function calling)
+- Vision (изображения в сообщениях)
+- Extended thinking
+- Prompt caching (`cache_control`)
+- Computer use tools
+- Автоматический failover между провайдерами
+
+Модель указывается в формате `vendor/model` (например, `anthropic/claude-sonnet-4-20250514`).
+
+Аутентификация: `Authorization: Bearer <api-key>` или `x-api-key: <api-key>`.
+Заголовок `x-api-key` автоматически нормализуется для совместимости
+с Claude Code и Anthropic SDK.
+
+Тело запроса проксируется к провайдеру без конвертации формата,
+единственное преобразование — замена поля `model` на provider-specific ID.
+При включённой Маске дополнительно выполняются преобразования,
+описанные в поле maska_enabled ключа API.
+
+Ошибки возвращаются в формате Anthropic:
+`{"type": "error", "error": {"type": "<error_type>", "message": "<message>"}}`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+const response = await client.messages.sendStream({
+    model: "model",
+    messages: [],
+    max_tokens: 1
+});
+for await (const item of response) {
+    console.log(item);
+}
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ZvenoAI.SendMessagesStreamRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `MessagesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.messages.<a href="/src/api/resources/messages/client/Client.ts">send</a>({ ...params }) -> ZvenoAI.AnthropicMessagesResponse</code></summary>
 <dl>
 <dd>
@@ -1121,7 +1216,7 @@ await client.messages.send({
 <dl>
 <dd>
 
-**request:** `ZvenoAI.AnthropicMessagesRequest` 
+**request:** `ZvenoAI.SendMessagesRequest` 
     
 </dd>
 </dl>

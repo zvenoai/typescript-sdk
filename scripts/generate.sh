@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 if [ $# -ge 1 ]; then python3 -I scripts/extract_spec.py "$1" fern/openapi.yml; fi
 rm -rf build/typescript
-fern generate --local --group typescript --force
+fern generate --local --group typescript --force --version "$(node -p "require('./package.json').version")"
 if [ -f build/typescript/reference.md ]; then mv build/typescript/reference.md REFERENCE.md; fi
 rm -f build/typescript/README.md build/typescript/CONTRIBUTING.md
 rm -rf src && mv build/typescript src

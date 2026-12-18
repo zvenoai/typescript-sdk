@@ -11,7 +11,20 @@ export interface RecordedRequest {
 
 /** Ответ сервера в виде потока событий. */
 export class SSE {
-  constructor(readonly events: unknown[]) {}
+  /** named — формат Anthropic Messages: строка event: с типом события и без [DONE] в конце. */
+  constructor(
+    readonly events: unknown[],
+    readonly named = false,
+  ) {}
+
+  encode(): string {
+    if (this.named) {
+      return this.events
+        .map((e) => `event: ${(e as { type: string }).type}\ndata: ${JSON.stringify(e)}\n\n`)
+        .join('');
+    }
+    return this.events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join('') + 'data: [DONE]\n\n';
+  }
 }
 
 /** Локальный мок-сервер ZvenoAI: записывает запросы и отдаёт заданные ответы. */
@@ -41,7 +54,7 @@ export class MockServer {
         };
         if (route.body instanceof SSE) {
           res.writeHead(route.status, { 'content-type': 'text/event-stream' });
-          res.end(route.body.events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join('') + 'data: [DONE]\n\n');
+          res.end(route.body.encode());
           return;
         }
         res.writeHead(route.status, { 'content-type': 'application/json' });

@@ -105,6 +105,35 @@ describe('ZvenoAI SDK', () => {
     expect(server.last.json.input).toBe('hi');
   });
 
+  it('streams Anthropic Messages events with named SSE and no [DONE]', async () => {
+    const events = [
+      { type: 'message_start', message: { id: 'msg_1', type: 'message', role: 'assistant', model: 'anthropic/claude-sonnet-4.5', content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 5, output_tokens: 0 } } },
+      { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
+      { type: 'ping' },
+      { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'при' } },
+      { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'вет' } },
+      { type: 'content_block_stop', index: 0 },
+      { type: 'message_delta', delta: { stop_reason: 'end_turn', stop_sequence: null }, usage: { output_tokens: 2 } },
+      { type: 'message_stop' },
+    ];
+    server.on('POST', '/v1/messages', new SSE(events, true));
+    const client = new ZvenoAIClient({ apiKey: 'k', baseUrl: server.url });
+    const got: ZvenoAI.AnthropicMessagesStreamEvent[] = [];
+    for await (const e of await client.messages.sendStream({
+      model: 'anthropic/claude-sonnet-4.5',
+      max_tokens: 64,
+      messages: [{ role: 'user', content: 'hi' }],
+    })) {
+      got.push(e);
+    }
+    expect(got.map((e) => e.type)).toEqual(events.map((e) => e.type));
+    expect(got[0]?.message?.id).toBe('msg_1');
+    expect(got.filter((e) => e.type === 'content_block_delta').map((e) => e.delta?.text ?? '').join('')).toBe('привет');
+    expect(got.at(-2)?.delta?.stop_reason).toBe('end_turn');
+    expect(got.at(-2)?.usage?.output_tokens).toBe(2);
+    expect(server.last.json.stream).toBe(true);
+  });
+
   it('reads key, generation and model providers', async () => {
     server.on('GET', '/v1/key', { data: KEY });
     server.on('GET', '/v1/generation', {

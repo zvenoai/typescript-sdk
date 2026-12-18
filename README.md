@@ -113,7 +113,7 @@ for (const m of page.data) console.log(m.id, m.context_length, m.price_in_per_1k
 | Метод | Что делает |
 |---|---|
 | `client.responses.send()` | Responses API |
-| `client.messages.send()` | Anthropic Messages API |
+| `client.messages.send()`, `sendStream()` | Anthropic Messages API, обычный ответ и поток событий |
 | `client.embeddings.generate()` | Эмбеддинги |
 | `client.rerank.rerank()` | Переранжирование документов по запросу. Пока недоступно: API отвечает 501 |
 | `client.images.generate()` | Генерация изображений |
@@ -152,11 +152,10 @@ const client = new ZvenoAIClient({
 
 Вторым аргументом любого метода передаются `{ timeoutInSeconds, maxRetries, abortSignal, headers }`. Сырой ответ с заголовками — `await client.chat.send({...}).withRawResponse()`.
 
-## Известные ограничения 0.1
+## Известные ограничения
 
 - `rerank` пока недоступен: API отвечает 501. Метод останется в SDK и заработает без обновления, когда его включат.
 - `audio.transcribe` разбирает только JSON-ответ: используйте `response_format: "json"` или `"verbose_json"`. Форматы `text`, `srt` и `vtt` придут в SDK позже.
-- `messages.send` (совместимость с Anthropic Messages) пока без стриминга. Для потока используйте `chat.sendStream` или `responses.sendStream`.
 
 ## Версии
 

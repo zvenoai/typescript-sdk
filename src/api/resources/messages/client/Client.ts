@@ -50,8 +50,109 @@ export class MessagesClient {
      *
      * Ошибки возвращаются в формате Anthropic:
      * `{"type": "error", "error": {"type": "<error_type>", "message": "<message>"}}`.
+     */
+    public sendStream(
+        request: ZvenoAI.SendMessagesStreamRequest,
+        requestOptions?: MessagesClient.RequestOptions,
+    ): core.HttpResponsePromise<core.Stream<ZvenoAI.AnthropicMessagesStreamEvent>> {
+        return core.HttpResponsePromise.fromPromise(this.__sendStream(request, requestOptions));
+    }
+
+    private async __sendStream(
+        request: ZvenoAI.SendMessagesStreamRequest,
+        requestOptions?: MessagesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<core.Stream<ZvenoAI.AnthropicMessagesStreamEvent>>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher<ReadableStream>({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.ZvenoAIEnvironment.Production,
+                "v1/messages",
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters({ ...request, stream: true }, requestOptions?.additionalBodyParameters),
+            responseType: "sse",
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: new core.Stream({
+                    stream: _response.body,
+                    parse: (data) => data as any,
+                    signal: requestOptions?.abortSignal,
+                    eventShape: {
+                        type: "sse",
+                    },
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new ZvenoAI.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                case 403:
+                    throw new ZvenoAI.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 413:
+                    throw new ZvenoAI.ContentTooLargeError(_response.error.body as unknown, _response.rawResponse);
+                case 503:
+                    throw new ZvenoAI.ServiceUnavailableError(_response.error.body as unknown, _response.rawResponse);
+                default:
+                    throw new errors.ZvenoAIError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/v1/messages");
+    }
+
+    /**
+     * Создает запрос к LLM-модели через Anthropic Messages API.
+     * Совместим с Anthropic SDK и Claude Code — можно использовать любой Anthropic SDK,
+     * указав `base_url: "https://api.zveno.ai"`.
      *
-     * @param {ZvenoAI.AnthropicMessagesRequest} request
+     * Поддерживает:
+     * - Обычный и streaming (`stream: true`) режимы
+     * - Tool use (function calling)
+     * - Vision (изображения в сообщениях)
+     * - Extended thinking
+     * - Prompt caching (`cache_control`)
+     * - Computer use tools
+     * - Автоматический failover между провайдерами
+     *
+     * Модель указывается в формате `vendor/model` (например, `anthropic/claude-sonnet-4-20250514`).
+     *
+     * Аутентификация: `Authorization: Bearer <api-key>` или `x-api-key: <api-key>`.
+     * Заголовок `x-api-key` автоматически нормализуется для совместимости
+     * с Claude Code и Anthropic SDK.
+     *
+     * Тело запроса проксируется к провайдеру без конвертации формата,
+     * единственное преобразование — замена поля `model` на provider-specific ID.
+     * При включённой Маске дополнительно выполняются преобразования,
+     * описанные в поле maska_enabled ключа API.
+     *
+     * Ошибки возвращаются в формате Anthropic:
+     * `{"type": "error", "error": {"type": "<error_type>", "message": "<message>"}}`.
+     *
+     * @param {ZvenoAI.SendMessagesRequest} request
      * @param {MessagesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link ZvenoAI.BadRequestError}
@@ -69,14 +170,14 @@ export class MessagesClient {
      *     })
      */
     public send(
-        request: ZvenoAI.AnthropicMessagesRequest,
+        request: ZvenoAI.SendMessagesRequest,
         requestOptions?: MessagesClient.RequestOptions,
     ): core.HttpResponsePromise<ZvenoAI.AnthropicMessagesResponse> {
         return core.HttpResponsePromise.fromPromise(this.__send(request, requestOptions));
     }
 
     private async __send(
-        request: ZvenoAI.AnthropicMessagesRequest,
+        request: ZvenoAI.SendMessagesRequest,
         requestOptions?: MessagesClient.RequestOptions,
     ): Promise<core.WithRawResponse<ZvenoAI.AnthropicMessagesResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
@@ -97,7 +198,10 @@ export class MessagesClient {
             contentType: "application/json",
             queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             requestType: "json",
-            body: mergeAdditionalBodyParameters(request, requestOptions?.additionalBodyParameters),
+            body: mergeAdditionalBodyParameters(
+                { ...request, stream: false },
+                requestOptions?.additionalBodyParameters,
+            ),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
