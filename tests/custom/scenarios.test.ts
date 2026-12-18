@@ -77,6 +77,31 @@ describe('ZvenoAI SDK', () => {
     expect(server.last.json.stream).toBe(true);
   });
 
+  it('exposes a mid-stream error on the last chat chunk', async () => {
+    const chunk = {
+      id: 'g',
+      object: 'chat.completion.chunk',
+      created: 1,
+      model: 'm/x',
+      choices: [{ index: 0, delta: { content: 'при' }, finish_reason: null }],
+    };
+    const failed = {
+      ...chunk,
+      choices: [{ index: 0, delta: { content: '' }, finish_reason: 'error' }],
+      error: { code: 502, message: 'upstream connection reset' },
+    };
+    server.on('POST', '/v1/chat/completions', new SSE([chunk, failed]));
+    const client = new ZvenoAIClient({ apiKey: 'k', baseUrl: server.url });
+    const chunks: ZvenoAI.ChatCompletionStreamChunk[] = [];
+    for await (const c of await client.chat.sendStream({ model: 'm/x', messages })) {
+      chunks.push(c);
+    }
+    expect(chunks[0]?.error).toBeUndefined();
+    expect(chunks.at(-1)?.choices[0]?.finish_reason).toBe('error');
+    expect(chunks.at(-1)?.error?.code).toBe(502);
+    expect(chunks.at(-1)?.error?.message).toBe('upstream connection reset');
+  });
+
   it('streams Responses events until [DONE], including error events', async () => {
     server.on(
       'POST',
