@@ -16,5 +16,8 @@ const stream = await client.chat.sendStream({
   model: 'deepseek/deepseek-v4.1-flash',
   messages: [{ role: 'user', content: 'Напиши хайку про Москву' }],
 });
-for await (const chunk of stream) process.stdout.write(chunk.choices[0]?.delta?.content ?? '');
+for await (const chunk of stream) {
+  if (chunk.error) throw new Error(`Поток оборвался: ${chunk.error.message}`);
+  process.stdout.write(chunk.choices[0]?.delta?.content ?? '');
+}
 console.log();

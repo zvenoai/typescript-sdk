@@ -164,11 +164,12 @@ describe('ZvenoAI SDK', () => {
     server.on('GET', '/v1/generation', {
       data: { id: 'gen-1', model: 'openai/gpt-5', provider: 'openai', total_cost: '1.2345', currency: 'RUB', created_at: 'x', status: 'success' },
     });
+    const route = { provider: 'DeepInfra', context_length: 131072, pricing: { base: { prompt_per_1k: '0.3', completion_per_1k: '1.5' } } };
     server.on('GET', '/v1/models/anthropic/claude-sonnet-4.5/providers', {
       model_id: '1',
       model_slug: 'anthropic/claude-sonnet-4.5',
       model_name: 'Claude Sonnet 4.5',
-      providers: [{ id: 'p1', provider: 'anthropic', provider_model_id: 'c', updated_at: 'x' }],
+      providers: [{ id: 'p1', provider: 'anthropic', provider_model_id: 'c', updated_at: 'x', routes: [route] }],
     });
     const client = new ZvenoAIClient({ apiKey: 'k', baseUrl: server.url });
     expect((await client.key.get()).data.balance).toBe(1000);
@@ -177,6 +178,7 @@ describe('ZvenoAI SDK', () => {
     expect(gen.data.total_cost).toBe('1.2345');
     const providers = await client.models.listProviders({ vendor: 'anthropic', model: 'claude-sonnet-4.5' });
     expect(providers.providers[0]!.provider).toBe('anthropic');
+    expect(providers.providers[0]!.routes?.[0]?.pricing.base.prompt_per_1k).toBe('0.3');
   });
 
   it('lists models with catalogue filters', async () => {

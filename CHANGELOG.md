@@ -14,6 +14,9 @@
 - `images.generateStream`: image streaming with typed events: partial images, the finished image and an error.
 - Transcription `usage.seconds` accepts fractions of a second.
 - The client works from browsers: it no longer sends headers that the API's CORS policy rejects.
+- Tools in the Anthropic Messages API: the `signature` of a thinking block is typed, so a dialogue can be continued with it; server tools such as `web_search_20250305` no longer require `input_schema`; requests accept `provider`, `models`, `fallbacks`, `plugins` and a top-level `cache_control`.
+- Responses stream events are typed with `item_id`, `text`, `refusal`, `arguments`, `annotation`, `code` and `message`; output items with `encrypted_content`. `truncation` accepts `"auto"` and `"disabled"`.
+- Model providers list `routes`: the vendors behind a provider with their prices. The `endpoints` field is gone, the API never filled it. Responses results carry `service_tier`, `reasoning`, `text`, `tool_choice`, `parallel_tool_calls` and `truncation`.
 
 ## 0.2.0
 

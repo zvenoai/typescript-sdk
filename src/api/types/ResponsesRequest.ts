@@ -36,8 +36,8 @@ export interface ResponsesRequest {
     include?: string[] | undefined;
     /** Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400 */
     previous_response_id?: string | undefined;
-    /** Стратегия усечения. api принимает и строку "auto"/"disabled", как в OpenAI SDK, и объект {type} */
-    truncation?: ZvenoAI.ResponsesTruncationConfig | undefined;
+    /** Обрезка длинного контекста — "auto" или "disabled" */
+    truncation?: ResponsesRequest.Truncation | undefined;
     /** Идентификатор пользователя */
     user?: string | undefined;
     /** Настройки выбора провайдера */
@@ -101,6 +101,10 @@ export interface ResponsesRequest {
 }
 
 export namespace ResponsesRequest {
+    /**
+     * Обрезка длинного контекста — "auto" или "disabled"
+     */
+    export type Truncation = string | ZvenoAI.ResponsesTruncationConfig;
     /**
      * Стоп-последовательности: строка или массив строк
      */

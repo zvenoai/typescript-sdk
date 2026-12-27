@@ -35,4 +35,12 @@ export interface SendMessagesRequest {
     metadata?: ZvenoAI.AnthropicRequestMetadata;
     /** Настройки extended thinking */
     thinking?: ZvenoAI.AnthropicThinkingConfig;
+    cache_control?: ZvenoAI.AnthropicCacheControl;
+    provider?: ZvenoAI.ProviderPreferences;
+    /** Запасные модели по порядку. Вместе с fallbacks не больше трёх */
+    models?: string[];
+    /** Запасные модели в формате Anthropic. Вместе с models не больше трёх */
+    fallbacks?: ZvenoAI.AnthropicFallback[];
+    /** Плагины, например веб-поиск */
+    plugins?: unknown;
 }

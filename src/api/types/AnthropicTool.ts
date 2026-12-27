@@ -11,7 +11,7 @@ export interface AnthropicTool {
     /** Описание инструмента */
     description?: string | undefined;
     /** JSON Schema входных параметров */
-    input_schema: ZvenoAI.AnthropicToolInputSchema;
+    input_schema?: ZvenoAI.AnthropicToolInputSchema | undefined;
     /** Настройка кэширования */
     cache_control?: ZvenoAI.AnthropicCacheControl | undefined;
     /** Тип инструмента (для computer_use, bash, text_editor) */
@@ -20,4 +20,10 @@ export interface AnthropicTool {
     display_width_px?: number | undefined;
     /** Высота экрана (для computer_use tool) */
     display_height_px?: number | undefined;
+    /** Предел поисков за запрос (для web_search_…) */
+    max_uses?: number | undefined;
+    /** Искать только на этих доменах (для web_search_…) */
+    allowed_domains?: string[] | undefined;
+    /** Не искать на этих доменах (для web_search_…) */
+    blocked_domains?: string[] | undefined;
 }

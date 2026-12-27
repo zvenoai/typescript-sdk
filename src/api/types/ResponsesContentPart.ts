@@ -10,4 +10,6 @@ export interface ResponsesContentPart {
     text?: string | undefined;
     /** Аннотации */
     annotations?: unknown[] | undefined;
+    /** Текст отказа (для type="refusal") */
+    refusal?: string | undefined;
 }

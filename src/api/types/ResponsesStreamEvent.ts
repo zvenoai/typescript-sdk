@@ -37,6 +37,24 @@ export interface ResponsesStreamEvent {
     logprobs?: unknown | undefined;
     /** Usage (для response.completed) */
     usage?: ZvenoAI.ResponsesUsage | undefined;
+    /** ID элемента output, к которому относится событие */
+    item_id?: string | undefined;
+    /** Полный текст (для output_text.done, reasoning_text.done) */
+    text?: string | undefined;
+    /** Полный текст отказа (для refusal.done) */
+    refusal?: string | undefined;
+    /** Полные JSON-аргументы (для function_call_arguments.done) */
+    arguments?: string | undefined;
+    /** Индекс части summary (для событий reasoning_summary) */
+    summary_index?: number | undefined;
+    /** Аннотация (для output_text.annotation.added) */
+    annotation?: unknown | undefined;
+    /** Индекс аннотации (для output_text.annotation.added) */
+    annotation_index?: number | undefined;
+    /** Код ошибки (для события error) */
+    code?: string | undefined;
+    /** Текст ошибки (для события error) */
+    message?: string | undefined;
 }
 
 export namespace ResponsesStreamEvent {
