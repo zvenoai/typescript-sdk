@@ -2,7 +2,18 @@
 
 import { BearerAuthProvider } from "./auth/BearerAuthProvider.js";
 import * as core from "./core/index.js";
+import { getUserAgent, RUNTIME } from "./core/runtime/index.js";
 import type * as environments from "./environments.js";
+
+const isServerRuntime = ["node", "bun", "deno"].includes(RUNTIME.type);
+
+function withUserAgent(headers: BaseClientOptions["headers"]): BaseClientOptions["headers"] {
+    // null в заголовках вызывающего убирает заголовок SDK, поэтому их набор не трогаем.
+    if (!isServerRuntime || Object.keys(headers ?? {}).some((name) => name.toLowerCase() === "user-agent")) {
+        return headers;
+    }
+    return { "User-Agent": getUserAgent("zvenoai", "0.2.0"), ...headers };
+}
 
 export type AuthOption =
     | false
@@ -62,6 +73,7 @@ export function normalizeClientOptions<T extends BaseClientOptions = BaseClientO
 ): NormalizedClientOptions<T> {
     return {
         ...options,
+        headers: withUserAgent(options?.headers),
         logging: core.logging.createLogger(options?.logging),
     } as NormalizedClientOptions<T>;
 }
