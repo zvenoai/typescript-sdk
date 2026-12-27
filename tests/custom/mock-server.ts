@@ -13,10 +13,14 @@ export interface RecordedRequest {
 
 /** Ответ сервера в виде потока событий. */
 export class SSE {
-  /** named — формат Anthropic Messages: строка event: с типом события и без [DONE] в конце. */
+  /**
+   * named — формат Anthropic Messages: строка event: с типом события и без [DONE] в конце.
+   * cut — соединение рвётся после событий.
+   */
   constructor(
     readonly events: unknown[],
     readonly named = false,
+    readonly cut = false,
   ) {}
 
   encode(): string {
@@ -25,7 +29,7 @@ export class SSE {
         .map((e) => `event: ${(e as { type: string }).type}\ndata: ${JSON.stringify(e)}\n\n`)
         .join('');
     }
-    return this.events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join('') + 'data: [DONE]\n\n';
+    return this.events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join('') + (this.cut ? '' : 'data: [DONE]\n\n');
   }
 }
 
@@ -71,7 +75,8 @@ export class MockServer {
         };
         if (route.body instanceof SSE) {
           res.writeHead(route.status, { 'content-type': 'text/event-stream' });
-          res.end(route.body.encode());
+          if (route.body.cut) res.write(route.body.encode(), () => res.destroy());
+          else res.end(route.body.encode());
           return;
         }
         if (route.body instanceof Binary) {

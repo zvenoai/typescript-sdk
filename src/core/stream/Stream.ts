@@ -1,3 +1,4 @@
+import { ZvenoAIError } from "../../errors/ZvenoAIError.js";
 import { fromJson } from "../json.js";
 import { RUNTIME } from "../runtime/index.js";
 
@@ -130,10 +131,20 @@ export class Stream<T> implements AsyncIterable<T> {
     }
 
     private async *iterMessages(): AsyncGenerator<ServerSentEvent<T>, void> {
-        if (this.eventDiscriminator != null) {
-            yield* this.iterSseEvents();
-        } else {
-            yield* this.iterDataMessages();
+        try {
+            if (this.eventDiscriminator != null) {
+                yield* this.iterSseEvents();
+            } else {
+                yield* this.iterDataMessages();
+            }
+        } catch (cause) {
+            if (this.controller.signal.aborted || (cause as Error | undefined)?.name === "AbortError") {
+                throw cause;
+            }
+            throw new ZvenoAIError({
+                message: cause instanceof SyntaxError ? "Malformed stream event" : "Stream was interrupted",
+                cause,
+            });
         }
     }
 
