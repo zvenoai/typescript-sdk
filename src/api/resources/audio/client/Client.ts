@@ -6,8 +6,8 @@ import { mergeHeaders, mergeOnlyDefinedHeaders } from "../../../../core/headers.
 import { getIdempotencyHeaders } from "../../../../core/idempotency.js";
 import * as core from "../../../../core/index.js";
 import * as environments from "../../../../environments.js";
-import { errorForStatus } from "../../../../errors/errorForStatus.js";
 import { handleNonStatusCodeError } from "../../../../errors/handleNonStatusCodeError.js";
+import { errorForStatus } from "../../../../errors/errorForStatus.js";
 import * as errors from "../../../../errors/index.js";
 import * as ZvenoAI from "../../../index.js";
 
