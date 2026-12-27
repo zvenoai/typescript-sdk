@@ -124,3 +124,43 @@ replace(
     'import { ZvenoAIError } from "../../errors/ZvenoAIError.js";\nimport { fromJson } from "../json.js";\n',
     1,
 )
+
+# Класс исключения зависел от списка ошибок метода и от формата тела: неверный ключ в credits.get
+# и страница 502 от прокси давали общий ZvenoAIError вместо UnauthorizedError и BadGatewayError.
+shutil.copy(PATCHES / "errorForStatus.ts", SRC / "errors/errorForStatus.ts")
+mapped = 0
+for file in (SRC / "api").rglob("Client.ts"):
+    text, found = re.subn(
+        r"new errors\.ZvenoAIError\(\{\s*statusCode: _response\.error\.statusCode,\s*body: _response\.error\.body,"
+        r"\s*rawResponse: _response\.rawResponse,?\s*\}\)",
+        "errorForStatus(_response.error.statusCode, _response.error.body, _response.rawResponse)",
+        file.read_text(),
+    )
+    if not found:
+        continue
+    text = re.sub(
+        r'^import \{ handleNonStatusCodeError \} from "(.*)handleNonStatusCodeError\.js";\n',
+        r'import { errorForStatus } from "\1errorForStatus.js";\n\g<0>',
+        text,
+        count=1,
+        flags=re.M,
+    )
+    file.write_text(text)
+    mapped += found
+if mapped == 0:
+    sys.exit("API exceptions: nothing to change")
+fallback = SRC / "errors/handleNonStatusCodeError.ts"
+text, found = re.subn(
+    r"new errors\.ZvenoAIError\(\{\s*statusCode: error\.statusCode,\s*body: error\.rawBody,\s*rawResponse: rawResponse,?\s*\}\)",
+    "errorForStatus(error.statusCode, error.rawBody, rawResponse)",
+    fallback.read_text(),
+)
+if found != 1:
+    sys.exit(f"handleNonStatusCodeError: expected 1 match, found {found}")
+fallback.write_text(text)
+replace(
+    "errors/handleNonStatusCodeError.ts",
+    'import * as errors from "./index.js";\n',
+    'import { errorForStatus } from "./errorForStatus.js";\nimport * as errors from "./index.js";\n',
+    1,
+)

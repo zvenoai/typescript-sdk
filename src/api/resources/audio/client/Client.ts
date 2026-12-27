@@ -6,6 +6,7 @@ import { mergeHeaders, mergeOnlyDefinedHeaders } from "../../../../core/headers.
 import { getIdempotencyHeaders } from "../../../../core/idempotency.js";
 import * as core from "../../../../core/index.js";
 import * as environments from "../../../../environments.js";
+import { errorForStatus } from "../../../../errors/errorForStatus.js";
 import { handleNonStatusCodeError } from "../../../../errors/handleNonStatusCodeError.js";
 import * as errors from "../../../../errors/index.js";
 import * as ZvenoAI from "../../../index.js";
@@ -156,11 +157,7 @@ export class AudioClient {
                 case 400:
                     throw new ZvenoAI.BadRequestError(_response.error.body as unknown, _response.rawResponse);
                 default:
-                    throw new errors.ZvenoAIError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
+                    throw errorForStatus(_response.error.statusCode, _response.error.body, _response.rawResponse);
             }
         }
 

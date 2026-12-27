@@ -7,6 +7,7 @@ import { getIdempotencyHeaders } from "../../../../core/idempotency.js";
 import * as core from "../../../../core/index.js";
 import { mergeAdditionalBodyParameters } from "../../../../core/requestBody.js";
 import * as environments from "../../../../environments.js";
+import { errorForStatus } from "../../../../errors/errorForStatus.js";
 import { handleNonStatusCodeError } from "../../../../errors/handleNonStatusCodeError.js";
 import * as errors from "../../../../errors/index.js";
 import * as ZvenoAI from "../../../index.js";
@@ -101,11 +102,7 @@ export class ContainersClient {
                 case 401:
                     throw new ZvenoAI.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
                 default:
-                    throw new errors.ZvenoAIError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
+                    throw errorForStatus(_response.error.statusCode, _response.error.body, _response.rawResponse);
             }
         }
 
@@ -179,11 +176,7 @@ export class ContainersClient {
                 case 404:
                     throw new ZvenoAI.NotFoundError(_response.error.body as unknown, _response.rawResponse);
                 default:
-                    throw new errors.ZvenoAIError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
+                    throw errorForStatus(_response.error.statusCode, _response.error.body, _response.rawResponse);
             }
         }
 
@@ -251,11 +244,7 @@ export class ContainersClient {
                 case 404:
                     throw new ZvenoAI.NotFoundError(_response.error.body as unknown, _response.rawResponse);
                 default:
-                    throw new errors.ZvenoAIError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
+                    throw errorForStatus(_response.error.statusCode, _response.error.body, _response.rawResponse);
             }
         }
 
@@ -325,11 +314,7 @@ export class ContainersClient {
                 case 404:
                     throw new ZvenoAI.NotFoundError(_response.error.body as unknown, _response.rawResponse);
                 default:
-                    throw new errors.ZvenoAIError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
+                    throw errorForStatus(_response.error.statusCode, _response.error.body, _response.rawResponse);
             }
         }
 

@@ -20,6 +20,7 @@
 - Requests name the SDK and its version in `User-Agent` (outside browsers); your own value is kept.
 - A connection lost in the middle of a stream and a malformed stream event throw `ZvenoAIError` with the original error in `cause`. Before, they were a bare `TypeError` or `SyntaxError`. Aborting the request still throws `AbortError`.
 - Responses stream events: `response` is always a `ResponsesResponse`, so `usage` and `output` need no type check. `output_text` is optional: the API omits it when there is no text.
+- The error class follows the HTTP status in every method, also when a proxy answers with an HTML page. Before, a wrong key in the credits, key or models methods and an HTML 502 were a bare `ZvenoAIError`.
 
 ## 0.2.0
 
