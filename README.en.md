@@ -119,7 +119,7 @@ for (const m of page.data) console.log(m.id, m.context_length, m.price_in_per_1k
 | `client.messages.send()`, `sendStream()` | Anthropic Messages API, single response or event stream |
 | `client.embeddings.generate()` | Embeddings |
 | `client.rerank.rerank()` | Rerank documents against a query. Not available yet: the API answers 501 |
-| `client.images.generate()` | Image generation |
+| `client.images.generate()`, `generateStream()` | Image generation, a plain response or a stream with partial images |
 | `client.videos.create()`, `get()`, `getContent()` | Video generation |
 | `client.audio.transcribe()` | Speech recognition |
 | `client.files.upload()`, `list()`, `get()`, `getContent()`, `delete()` | Files |
@@ -156,7 +156,7 @@ const client = new ZvenoAIClient({
 
 Every method takes `{ timeoutInSeconds, maxRetries, abortSignal, headers }` as its second argument. For the raw response with headers use `await client.chat.send({...}).withRawResponse()`.
 
-Retries are safe for paid requests: the SDK adds an `Idempotency-Key` header to every POST, so a retried `videos.create` returns the first job instead of creating a second one. You can pass your own key in the request.
+A retried video is not paid for twice: the SDK sends `videos.create` with an `Idempotency-Key` header, and the retry returns the first job. You can pass your own key in the request.
 
 ## Known limitations
 

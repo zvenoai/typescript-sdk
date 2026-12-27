@@ -27,17 +27,14 @@ export interface RoutesAudioTranscriptionMultipart {
     response_format?: string;
     /** Температура сэмплирования (0-1) */
     temperature?: string;
-    /** Гранулярность временных меток (segment, word) */
-    timestamp_granularities?: string;
-    /** Дополнительные данные в ответе (например, logprobs) */
-    include?: string;
-    /** Известные имена говорящих (для диаризации) */
-    known_speaker_names?: string;
-    /**
-     * Референсные аудио-сэмплы говорящих (для диаризации), передаются как data URLs.
-     * Принимают те же форматы, что и входной файл: mp3, mp4, mpeg, mpga, m4a, wav, webm.
-     */
-    known_speaker_references?: string;
     /** Стратегия разбиения на части (auto или JSON объект) */
     chunking_strategy?: string;
+    /** Гранулярность временных меток: segment, word */
+    "timestamp_granularities[]"?: string[];
+    /** Дополнительные данные в ответе, например logprobs */
+    "include[]"?: string[];
+    /** Известные имена говорящих (для диаризации) */
+    "known_speaker_names[]"?: string[];
+    /** Аудио-сэмплы говорящих как data URL, в том же порядке, что known_speaker_names */
+    "known_speaker_references[]"?: string[];
 }

@@ -1178,6 +1178,75 @@ await client.generations.get({
 </details>
 
 ## Images
+<details><summary><code>client.images.<a href="/src/api/resources/images/client/Client.ts">generateStream</a>({ ...params }) -> core.Stream&lt;ZvenoAI.ImageGenerationStreamEvent&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+const response = await client.images.generateStream({
+    model: "model",
+    prompt: "prompt"
+});
+for await (const item of response) {
+    console.log(item);
+}
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ZvenoAI.GenerateImagesStreamRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ImagesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.images.<a href="/src/api/resources/images/client/Client.ts">generate</a>({ ...params }) -> ZvenoAI.ImageGenerationResponse</code></summary>
 <dl>
 <dd>
@@ -1224,7 +1293,7 @@ await client.images.generate({
 <dl>
 <dd>
 
-**request:** `ZvenoAI.ImageGenerationRequest` 
+**request:** `ZvenoAI.GenerateImagesRequest` 
     
 </dd>
 </dl>
