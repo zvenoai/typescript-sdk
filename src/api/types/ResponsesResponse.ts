@@ -19,7 +19,7 @@ export interface ResponsesResponse {
     /** Массив output items */
     output: ZvenoAI.ResponsesOutputItem[];
     /** Объединенный текст из output */
-    output_text: string;
+    output_text?: string | undefined;
     /** Информация об использовании токенов */
     usage?: ZvenoAI.ResponsesUsage | undefined;
     /** Ошибка (если status="failed") */

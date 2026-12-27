@@ -19,6 +19,7 @@
 - Model providers list `routes`: the vendors behind a provider with their prices. The `endpoints` field is gone, the API never filled it. Responses results carry `service_tier`, `reasoning`, `text`, `tool_choice`, `parallel_tool_calls` and `truncation`.
 - Requests name the SDK and its version in `User-Agent` (outside browsers); your own value is kept.
 - A connection lost in the middle of a stream and a malformed stream event throw `ZvenoAIError` with the original error in `cause`. Before, they were a bare `TypeError` or `SyntaxError`. Aborting the request still throws `AbortError`.
+- Responses stream events: `response` is always a `ResponsesResponse`, so `usage` and `output` need no type check. `output_text` is optional: the API omits it when there is no text.
 
 ## 0.2.0
 

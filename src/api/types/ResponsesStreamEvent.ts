@@ -19,8 +19,8 @@ export interface ResponsesStreamEvent {
     type: string;
     /** Монотонно растущий номер последовательности. Error events may omit it. */
     sequence_number?: number | undefined;
-    /** Полный объект response (для normal events) или failed response payload (для response.failed). */
-    response?: ResponsesStreamEvent.Response | undefined;
+    /** Объект ответа (для response.created, in_progress, completed, incomplete, failed) */
+    response?: ZvenoAI.ResponsesResponse | undefined;
     /** Top-level error details (для response.error/error) */
     error?: ZvenoAI.ResponsesError | undefined;
     /** Индекс output item */
@@ -55,11 +55,4 @@ export interface ResponsesStreamEvent {
     code?: string | undefined;
     /** Текст ошибки (для события error) */
     message?: string | undefined;
-}
-
-export namespace ResponsesStreamEvent {
-    /**
-     * Полный объект response (для normal events) или failed response payload (для response.failed).
-     */
-    export type Response = ZvenoAI.ResponsesResponse | ZvenoAI.ResponsesFailedResponse;
 }

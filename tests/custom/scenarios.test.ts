@@ -103,11 +103,12 @@ describe('ZvenoAI SDK', () => {
   });
 
   it('streams Responses events until [DONE], including error events', async () => {
+    const response = { id: 'r', object: 'response', created_at: 1, model: 'm/x', output: [], status: 'in_progress' };
     server.on(
       'POST',
       '/v1/responses',
       new SSE([
-        { type: 'response.created', sequence_number: 0 },
+        { type: 'response.created', sequence_number: 0, response },
         { type: 'response.output_text.delta', sequence_number: 1, output_index: 0, content_index: 0, delta: 'при' },
         { type: 'response.output_text.delta', sequence_number: 2, output_index: 0, content_index: 0, delta: 'вет' },
         { type: 'error', error: { code: 'rate_limit_exceeded', message: 'slow down' } },
@@ -126,6 +127,8 @@ describe('ZvenoAI SDK', () => {
     ]);
     expect(events.map((e) => e.delta ?? '').join('')).toBe('привет');
     expect(events.at(-1)?.error?.message).toBe('slow down');
+    expect(events[0]?.response?.usage).toBeUndefined();
+    expect(events[0]?.response?.status).toBe('in_progress');
     expect(server.last.json.stream).toBe(true);
     expect(server.last.json.input).toBe('hi');
   });
