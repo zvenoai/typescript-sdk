@@ -89,3 +89,38 @@ function withUserAgent(headers: BaseClientOptions["headers"]): BaseClientOptions
 export type AuthOption =''',
     1,
 )
+
+# Обрыв сети и битое событие посреди потока приходили голыми TypeError и SyntaxError: проверка
+# на ZvenoAIError их пропускала. Отмена запроса остаётся AbortError, как в fetch.
+replace(
+    "core/stream/Stream.ts",
+    """        if (this.eventDiscriminator != null) {
+            yield* this.iterSseEvents();
+        } else {
+            yield* this.iterDataMessages();
+        }
+""",
+    """        try {
+            if (this.eventDiscriminator != null) {
+                yield* this.iterSseEvents();
+            } else {
+                yield* this.iterDataMessages();
+            }
+        } catch (cause) {
+            if (this.controller.signal.aborted || (cause as Error | undefined)?.name === "AbortError") {
+                throw cause;
+            }
+            throw new ZvenoAIError({
+                message: cause instanceof SyntaxError ? "Malformed stream event" : "Stream was interrupted",
+                cause,
+            });
+        }
+""",
+    1,
+)
+replace(
+    "core/stream/Stream.ts",
+    'import { fromJson } from "../json.js";\n',
+    'import { ZvenoAIError } from "../../errors/ZvenoAIError.js";\nimport { fromJson } from "../json.js";\n',
+    1,
+)

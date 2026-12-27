@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { version } from '../../package.json';
-import { ZvenoAI, ZvenoAIClient, ZvenoAITimeoutError } from '../../src';
+import { ZvenoAI, ZvenoAIClient, ZvenoAIError, ZvenoAITimeoutError } from '../../src';
 import { CHAT_COMPLETION, held, MockServer, SSE } from './mock-server';
 
 let server: MockServer;
@@ -20,6 +20,40 @@ const chunk = (content: string) => ({
 });
 
 describe('streaming', () => {
+  const collect = async (abort?: AbortController) => {
+    const got: string[] = [];
+    const stream = await connect().chat.sendStream({ model: 'm/x', messages }, { abortSignal: abort?.signal });
+    const error = await (async () => {
+      for await (const c of stream) {
+        got.push(c.choices[0]?.delta?.content ?? '');
+        abort?.abort();
+      }
+    })().catch((e: unknown) => e);
+    return { got, error };
+  };
+
+  it('reports a lost connection as ZvenoAIError and keeps the received text', async () => {
+    server.on('POST', '/v1/chat/completions', new SSE([chunk('текст')], false, true));
+    const { got, error } = await collect();
+    expect(got).toEqual(['текст']);
+    expect(error).toBeInstanceOf(ZvenoAIError);
+    expect((error as ZvenoAIError).cause).toBeInstanceOf(TypeError);
+  });
+
+  it('reports a malformed event as ZvenoAIError', async () => {
+    const broken = new SSE([]);
+    broken.encode = () => 'data: {"choices": [\n\n';
+    server.on('POST', '/v1/chat/completions', broken);
+    const { error } = await collect();
+    expect(error).toBeInstanceOf(ZvenoAIError);
+  });
+
+  it('keeps AbortError when the caller aborts the stream', async () => {
+    server.on('POST', '/v1/chat/completions', new SSE([chunk('a'.repeat(100_000)), chunk('b')], false, true));
+    const { error } = await collect(new AbortController());
+    expect((error as Error).name).toBe('AbortError');
+  });
+
   it('keeps streaming when the model writes [DONE] in its answer', async () => {
     const parts = ['Поток заканчивается строкой ', 'data: [DONE]', ', после неё событий нет.'];
     server.on('POST', '/v1/chat/completions', new SSE(parts.map(chunk)));
