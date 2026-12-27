@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { version } from '../../package.json';
 import { ZvenoAI, ZvenoAIClient, ZvenoAIError, ZvenoAITimeoutError } from '../../src';
-import { CHAT_COMPLETION, held, MockServer, SSE } from './mock-server';
+import { Binary, CHAT_COMPLETION, held, MockServer, SSE } from './mock-server';
 
 let server: MockServer;
 beforeEach(async () => {
@@ -185,5 +185,19 @@ describe('requests', () => {
     const app = new ZvenoAIClient({ apiKey: 'k', baseUrl: server.url, headers: { 'Idempotency-Key': null } });
     await app.chat.send({ model: 'm/x', messages });
     expect(server.last.headers['idempotency-key']).toBeUndefined();
+  });
+});
+
+describe('error class', () => {
+  it.each([
+    [401, { error: { code: 401, message: 'bad key' } }, ZvenoAI.UnauthorizedError],
+    [402, { error: { code: 402, message: 'no money' } }, ZvenoAI.PaymentRequiredError],
+    [502, new Binary(Buffer.from('<html>Bad Gateway</html>'), 'text/html'), ZvenoAI.BadGatewayError],
+    [418, { error: { code: 418, message: 'teapot' } }, ZvenoAIError],
+  ])('follows the status %i in every method', async (status, body, expected) => {
+    server.on('GET', '/v1/credits', body, status);
+    const err = await connect().credits.get().catch((e: unknown) => e);
+    expect((err as Error).constructor).toBe(expected);
+    expect((err as ZvenoAIError).statusCode).toBe(status);
   });
 });
