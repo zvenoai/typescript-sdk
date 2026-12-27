@@ -30,4 +30,10 @@ export interface AnthropicContentBlock {
     thinking?: string | undefined;
     /** Данные (для type="redacted_thinking") */
     data?: string | undefined;
+    /** Подпись блока thinking. Верните её без изменений, когда продолжаете диалог с инструментами */
+    signature?: string | undefined;
+    /** Цитаты (для type="text") */
+    citations?: unknown[] | undefined;
+    /** Название документа (для type="document") */
+    title?: string | undefined;
 }

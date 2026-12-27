@@ -26,4 +26,6 @@ export interface ResponsesOutputItem {
     summary?: ZvenoAI.ResponsesContentPart[] | undefined;
     /** Результат (для image_generation_call, base64 data URL) */
     result?: string | undefined;
+    /** Зашифрованные рассуждения (для reasoning, при include ["reasoning.encrypted_content"]) */
+    encrypted_content?: string | undefined;
 }

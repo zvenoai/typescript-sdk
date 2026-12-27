@@ -34,9 +34,6 @@ export interface ModelProviderResponse {
     supported_parameters?: string[] | undefined;
     /** Дата последнего обновления */
     updated_at: string;
-    /**
-     * Маршруты транспорта: регионы и классы обслуживания со своими ценами.
-     *       Отсутствует у транспортов, маршруты которых не различаются
-     */
-    endpoints?: ZvenoAI.ModelEndpoint[] | undefined;
+    /** Поставщики за этим провайдером, каждый со своими ценами. Имя поставщика можно передать в provider.order. Отсутствует, если провайдер отдаёт модель сам */
+    routes?: ZvenoAI.ModelRoute[] | undefined;
 }

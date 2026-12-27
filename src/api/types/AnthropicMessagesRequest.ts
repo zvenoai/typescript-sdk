@@ -32,4 +32,12 @@ export interface AnthropicMessagesRequest {
     metadata?: ZvenoAI.AnthropicRequestMetadata | undefined;
     /** Настройки extended thinking */
     thinking?: ZvenoAI.AnthropicThinkingConfig | undefined;
+    cache_control?: ZvenoAI.AnthropicCacheControl | undefined;
+    provider?: ZvenoAI.ProviderPreferences | undefined;
+    /** Запасные модели по порядку. Вместе с fallbacks не больше трёх */
+    models?: string[] | undefined;
+    /** Запасные модели в формате Anthropic. Вместе с models не больше трёх */
+    fallbacks?: ZvenoAI.AnthropicFallback[] | undefined;
+    /** Плагины, например веб-поиск */
+    plugins?: unknown | undefined;
 }

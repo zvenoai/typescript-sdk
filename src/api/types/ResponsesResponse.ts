@@ -34,4 +34,16 @@ export interface ResponsesResponse {
     top_p?: number | undefined;
     /** Лимит выходных токенов из запроса */
     max_output_tokens?: number | undefined;
+    /** Класс обслуживания, с которым исполнен запрос */
+    service_tier?: string | undefined;
+    /** Настройки рассуждений, с которыми исполнен запрос */
+    reasoning?: unknown | undefined;
+    /** Настройки формата текста, с которыми исполнен запрос */
+    text?: unknown | undefined;
+    /** Настройка выбора инструмента, с которой исполнен запрос */
+    tool_choice?: unknown | undefined;
+    /** Разрешены ли параллельные вызовы инструментов */
+    parallel_tool_calls?: boolean | undefined;
+    /** Стратегия усечения, с которой исполнен запрос */
+    truncation?: unknown | undefined;
 }
