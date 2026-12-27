@@ -200,4 +200,11 @@ describe('error class', () => {
     expect((err as Error).constructor).toBe(expected);
     expect((err as ZvenoAIError).statusCode).toBe(status);
   });
+
+  it.each(['<html>Проверка браузера</html>', ''])('rejects a 200 response that is not JSON: %j', async (page) => {
+    server.on('GET', '/v1/credits', new Binary(Buffer.from(page), 'text/html'));
+    const err = await connect().credits.get().catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ZvenoAIError);
+    expect((err as ZvenoAIError).body).toBe(page);
+  });
 });
