@@ -63,23 +63,29 @@ version = json.loads((ROOT / "package.json").read_text())["version"]
 replace(
     "BaseClient.ts",
     "        ...options,\n        logging:",
-    "        ...options,\n"
-    "        headers: isServerRuntime\n"
-    f'            ? mergeHeaders({{ "User-Agent": getUserAgent("zvenoai", "{version}") }}, options?.headers)\n'
-    "            : options?.headers,\n"
-    "        logging:",
+    "        ...options,\n        headers: withUserAgent(options?.headers),\n        logging:",
     1,
 )
 replace(
     "BaseClient.ts",
     'import * as core from "./core/index.js";\n',
-    'import { mergeHeaders } from "./core/headers.js";\nimport * as core from "./core/index.js";\n'
+    'import * as core from "./core/index.js";\n'
     'import { getUserAgent, RUNTIME } from "./core/runtime/index.js";\n',
     1,
 )
 replace(
     "BaseClient.ts",
     "export type AuthOption =",
-    'const isServerRuntime = ["node", "bun", "deno"].includes(RUNTIME.type);\n\nexport type AuthOption =',
+    f'''const isServerRuntime = ["node", "bun", "deno"].includes(RUNTIME.type);
+
+function withUserAgent(headers: BaseClientOptions["headers"]): BaseClientOptions["headers"] {{
+    // null в заголовках вызывающего убирает заголовок SDK, поэтому их набор не трогаем.
+    if (!isServerRuntime || Object.keys(headers ?? {{}}).some((name) => name.toLowerCase() === "user-agent")) {{
+        return headers;
+    }}
+    return {{ "User-Agent": getUserAgent("zvenoai", "{version}"), ...headers }};
+}}
+
+export type AuthOption =''',
     1,
 )

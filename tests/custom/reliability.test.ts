@@ -145,4 +145,11 @@ describe('requests', () => {
     await app.chat.send({ model: 'm/x', messages });
     expect(server.last.headers['user-agent']).toBe('my-app/1');
   });
+
+  it('lets the caller drop a header of the SDK with null', async () => {
+    server.on('POST', '/v1/chat/completions', CHAT_COMPLETION);
+    const app = new ZvenoAIClient({ apiKey: 'k', baseUrl: server.url, headers: { 'Idempotency-Key': null } });
+    await app.chat.send({ model: 'm/x', messages });
+    expect(server.last.headers['idempotency-key']).toBeUndefined();
+  });
 });
