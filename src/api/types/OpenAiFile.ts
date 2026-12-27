@@ -25,17 +25,17 @@ export interface OpenAiFile {
 export namespace OpenAiFile {
     /** Тип объекта */
     export const Object_ = {
-            File: "file"
-        } as const;
-    export type Object_ = typeof Object_[keyof typeof Object_];
+        File: "file",
+    } as const;
+    export type Object_ = (typeof Object_)[keyof typeof Object_];
     /** Назначение: всегда `user_data`, значение из запроса не сохраняется */
     export const Purpose = {
-            UserData: "user_data"
-        } as const;
-    export type Purpose = typeof Purpose[keyof typeof Purpose];
+        UserData: "user_data",
+    } as const;
+    export type Purpose = (typeof Purpose)[keyof typeof Purpose];
     /** Состояние: файл готов сразу после загрузки */
     export const Status = {
-            Processed: "processed"
-        } as const;
-    export type Status = typeof Status[keyof typeof Status];
+        Processed: "processed",
+    } as const;
+    export type Status = (typeof Status)[keyof typeof Status];
 }

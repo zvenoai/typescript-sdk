@@ -41,32 +41,32 @@ export namespace ImagePrice {
      * изображение, web_grounding — использование веб-источников.
      */
     export const Component = {
-            TextInput: "text_input",
-            ImageInput: "image_input",
-            CacheRead: "cache_read",
-            TextOutput: "text_output",
-            ImageOutputTokens: "image_output_tokens",
-            ImageOutput: "image_output",
-            ReferenceImage: "reference_image",
-            WebGrounding: "web_grounding"
-        } as const;
-    export type Component = typeof Component[keyof typeof Component];
+        TextInput: "text_input",
+        ImageInput: "image_input",
+        CacheRead: "cache_read",
+        TextOutput: "text_output",
+        ImageOutputTokens: "image_output_tokens",
+        ImageOutput: "image_output",
+        ReferenceImage: "reference_image",
+        WebGrounding: "web_grounding",
+    } as const;
+    export type Component = (typeof Component)[keyof typeof Component];
     /** Единица цены: 1000 токенов, одно изображение, один запрос или один мегапиксель. */
     export const Unit = {
-            Tokens1K: "tokens_1k",
-            Image: "image",
-            Request: "request",
-            Megapixel: "megapixel"
-        } as const;
-    export type Unit = typeof Unit[keyof typeof Unit];
+        Tokens1K: "tokens_1k",
+        Image: "image",
+        Request: "request",
+        Megapixel: "megapixel",
+    } as const;
+    export type Unit = (typeof Unit)[keyof typeof Unit];
     /**
      * supplier_rate — цена по опубликованной ставке поставщика × условия
      * платформы; supplier_bill — списание по счёту поставщика × условия
      * платформы без опубликованной ставки, price_rub отсутствует.
      */
     export const Basis = {
-            SupplierRate: "supplier_rate",
-            SupplierBill: "supplier_bill"
-        } as const;
-    export type Basis = typeof Basis[keyof typeof Basis];
+        SupplierRate: "supplier_rate",
+        SupplierBill: "supplier_bill",
+    } as const;
+    export type Basis = (typeof Basis)[keyof typeof Basis];
 }

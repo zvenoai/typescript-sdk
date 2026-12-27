@@ -30,7 +30,7 @@ export interface AnthropicFile {
 export namespace AnthropicFile {
     /** Тип объекта */
     export const Type = {
-            File: "file"
-        } as const;
-    export type Type = typeof Type[keyof typeof Type];
+        File: "file",
+    } as const;
+    export type Type = (typeof Type)[keyof typeof Type];
 }

@@ -15,7 +15,7 @@ export interface OpenAiFileDeleted {
 export namespace OpenAiFileDeleted {
     /** Тип объекта */
     export const Object_ = {
-            File: "file"
-        } as const;
-    export type Object_ = typeof Object_[keyof typeof Object_];
+        File: "file",
+    } as const;
+    export type Object_ = (typeof Object_)[keyof typeof Object_];
 }

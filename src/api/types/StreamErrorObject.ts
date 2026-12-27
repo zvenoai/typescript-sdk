@@ -14,7 +14,5 @@ export namespace StreamErrorObject {
     /**
      * Provider/API error code. The router may emit either a string code or a numeric HTTP-style code.
      */
-    export type Code = 
-        | string
-        | number;
+    export type Code = string | number;
 }

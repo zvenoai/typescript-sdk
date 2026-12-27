@@ -2,7 +2,7 @@
 
 /** Статус генерации */
 export const GenerationStatus = {
-        Success: "success",
-        Error: "error"
-    } as const;
-export type GenerationStatus = typeof GenerationStatus[keyof typeof GenerationStatus];
+    Success: "success",
+    Error: "error",
+} as const;
+export type GenerationStatus = (typeof GenerationStatus)[keyof typeof GenerationStatus];

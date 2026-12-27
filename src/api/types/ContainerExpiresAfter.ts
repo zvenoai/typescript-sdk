@@ -13,7 +13,7 @@ export interface ContainerExpiresAfter {
 export namespace ContainerExpiresAfter {
     /** Точка отсчёта: только `last_active_at` */
     export const Anchor = {
-            LastActiveAt: "last_active_at"
-        } as const;
-    export type Anchor = typeof Anchor[keyof typeof Anchor];
+        LastActiveAt: "last_active_at",
+    } as const;
+    export type Anchor = (typeof Anchor)[keyof typeof Anchor];
 }

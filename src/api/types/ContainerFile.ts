@@ -21,7 +21,7 @@ export interface ContainerFile {
 
 export namespace ContainerFile {
     export const Object_ = {
-            ContainerFile: "container.file"
-        } as const;
-    export type Object_ = typeof Object_[keyof typeof Object_];
+        ContainerFile: "container.file",
+    } as const;
+    export type Object_ = (typeof Object_)[keyof typeof Object_];
 }

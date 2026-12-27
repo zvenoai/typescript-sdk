@@ -13,7 +13,7 @@ export interface AnthropicFileDeleted {
 export namespace AnthropicFileDeleted {
     /** Тип объекта */
     export const Type = {
-            FileDeleted: "file_deleted"
-        } as const;
-    export type Type = typeof Type[keyof typeof Type];
+        FileDeleted: "file_deleted",
+    } as const;
+    export type Type = (typeof Type)[keyof typeof Type];
 }
