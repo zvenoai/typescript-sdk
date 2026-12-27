@@ -26,8 +26,102 @@ export class ImagesClient {
 
     /**
      * Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
+     */
+    public generateStream(
+        request: ZvenoAI.GenerateImagesStreamRequest,
+        requestOptions?: ImagesClient.RequestOptions,
+    ): core.HttpResponsePromise<core.Stream<ZvenoAI.ImageGenerationStreamEvent>> {
+        return core.HttpResponsePromise.fromPromise(this.__generateStream(request, requestOptions));
+    }
+
+    private async __generateStream(
+        request: ZvenoAI.GenerateImagesStreamRequest,
+        requestOptions?: ImagesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<core.Stream<ZvenoAI.ImageGenerationStreamEvent>>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            getIdempotencyHeaders(),
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher<ReadableStream>({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.ZvenoAIEnvironment.Production,
+                "v1/images",
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters({ ...request, stream: true }, requestOptions?.additionalBodyParameters),
+            responseType: "sse",
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 600) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: new core.Stream({
+                    stream: _response.body,
+                    parse: (data) => data as any,
+                    signal: requestOptions?.abortSignal,
+                    eventShape: {
+                        type: "sse",
+                        streamTerminator: "[DONE]",
+                    },
+                }),
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new ZvenoAI.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                case 401:
+                    throw new ZvenoAI.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
+                case 402:
+                    throw new ZvenoAI.PaymentRequiredError(
+                        _response.error.body as ZvenoAI.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new ZvenoAI.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new ZvenoAI.NotFoundError(_response.error.body as unknown, _response.rawResponse);
+                case 429:
+                    throw new ZvenoAI.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
+                case 500:
+                    throw new ZvenoAI.InternalServerError(
+                        _response.error.body as ZvenoAI.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 502:
+                    throw new ZvenoAI.BadGatewayError(_response.error.body as unknown, _response.rawResponse);
+                case 503:
+                    throw new ZvenoAI.ServiceUnavailableError(_response.error.body as unknown, _response.rawResponse);
+                default:
+                    throw new errors.ZvenoAIError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/v1/images");
+    }
+
+    /**
+     * Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
      *
-     * @param {ZvenoAI.ImageGenerationRequest} request
+     * @param {ZvenoAI.GenerateImagesRequest} request
      * @param {ImagesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link ZvenoAI.BadRequestError}
@@ -49,14 +143,14 @@ export class ImagesClient {
      *     })
      */
     public generate(
-        request: ZvenoAI.ImageGenerationRequest,
+        request: ZvenoAI.GenerateImagesRequest,
         requestOptions?: ImagesClient.RequestOptions,
     ): core.HttpResponsePromise<ZvenoAI.ImageGenerationResponse> {
         return core.HttpResponsePromise.fromPromise(this.__generate(request, requestOptions));
     }
 
     private async __generate(
-        request: ZvenoAI.ImageGenerationRequest,
+        request: ZvenoAI.GenerateImagesRequest,
         requestOptions?: ImagesClient.RequestOptions,
     ): Promise<core.WithRawResponse<ZvenoAI.ImageGenerationResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
@@ -78,7 +172,10 @@ export class ImagesClient {
             contentType: "application/json",
             queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             requestType: "json",
-            body: mergeAdditionalBodyParameters(request, requestOptions?.additionalBodyParameters),
+            body: mergeAdditionalBodyParameters(
+                { ...request, stream: false },
+                requestOptions?.additionalBodyParameters,
+            ),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 600) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,

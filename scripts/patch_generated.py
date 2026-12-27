@@ -30,8 +30,8 @@ for file in (SRC / "api").rglob("Client.ts"):
     )
     file.write_text(text)
     swapped += found
-if swapped != 17:
-    sys.exit(f"getIdempotencyHeaders: expected 17 matches, found {swapped}")
+if swapped != 18:
+    sys.exit(f"getIdempotencyHeaders: expected 18 matches, found {swapped}")
 
 # Генератор считает концом потока любое событие, где встретилась подстрока [DONE],
 # и обрывает ответ модели, которая написала её в тексте.

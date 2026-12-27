@@ -15,6 +15,7 @@ export * as files from "./files/index.js";
 export * from "./files/types/index.js";
 export * from "./generations/client/requests/index.js";
 export * as generations from "./generations/index.js";
+export * from "./images/client/requests/index.js";
 export * as images from "./images/index.js";
 export * as key from "./key/index.js";
 export * from "./messages/client/requests/index.js";

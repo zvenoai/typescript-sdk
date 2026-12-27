@@ -91,24 +91,32 @@ export class AudioClient {
             _body.append("temperature", request.temperature);
         }
 
-        if (request.timestamp_granularities != null) {
-            _body.append("timestamp_granularities", request.timestamp_granularities);
-        }
-
-        if (request.include != null) {
-            _body.append("include", request.include);
-        }
-
-        if (request.known_speaker_names != null) {
-            _body.append("known_speaker_names", request.known_speaker_names);
-        }
-
-        if (request.known_speaker_references != null) {
-            _body.append("known_speaker_references", request.known_speaker_references);
-        }
-
         if (request.chunking_strategy != null) {
             _body.append("chunking_strategy", request.chunking_strategy);
+        }
+
+        if (request["timestamp_granularities[]"] != null) {
+            for (const _item of request["timestamp_granularities[]"]) {
+                _body.append("timestamp_granularities[]", _item);
+            }
+        }
+
+        if (request["include[]"] != null) {
+            for (const _item of request["include[]"]) {
+                _body.append("include[]", _item);
+            }
+        }
+
+        if (request["known_speaker_names[]"] != null) {
+            for (const _item of request["known_speaker_names[]"]) {
+                _body.append("known_speaker_names[]", _item);
+            }
+        }
+
+        if (request["known_speaker_references[]"] != null) {
+            for (const _item of request["known_speaker_references[]"]) {
+                _body.append("known_speaker_references[]", _item);
+            }
         }
 
         const _maybeEncodedRequest = await _body.getRequest();
