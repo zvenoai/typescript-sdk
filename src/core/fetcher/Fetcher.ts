@@ -13,6 +13,7 @@ import { clearResponseTimeout, makeRequest } from "./makeRequest.js";
 import { abortRawResponse, toRawResponse, unknownRawResponse } from "./RawResponse.js";
 import { redactUrl, SENSITIVE_QUERY_PARAMS } from "./redactUrl.js";
 import { requestWithRetries } from "./requestWithRetries.js";
+import { restoreErrorStatus } from "./restoreErrorStatus.js";
 import { TIMEOUT } from "./signals.js";
 
 export type FetchFunction = <R = unknown>(args: Fetcher.Args) => Promise<APIResponse<R, Fetcher.Error>>;
@@ -209,7 +210,7 @@ export async function fetcherImpl<R = unknown>(args: Fetcher.Args): Promise<APIR
                     keepTimeoutUntilBodyRead,
                 );
                 attemptResponses.push(attemptResponse);
-                return attemptResponse;
+                return keepTimeoutUntilBodyRead ? restoreErrorStatus(attemptResponse) : attemptResponse;
             },
             args.maxRetries,
             args.abortSignal,

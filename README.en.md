@@ -149,12 +149,14 @@ try {
 ```ts
 const client = new ZvenoAIClient({
   apiKey: 'sk-...', // defaults to ZVENOAI_API_KEY
-  timeoutInSeconds: 60,
+  timeoutInSeconds: 600, // 600 by default
   maxRetries: 2, // retries on 408, 429 and 5xx
 });
 ```
 
 Every method takes `{ timeoutInSeconds, maxRetries, abortSignal, headers }` as its second argument. For the raw response with headers use `await client.chat.send({...}).withRawResponse()`.
+
+Retries are safe for paid requests: the SDK adds an `Idempotency-Key` header to every POST, so a retried `videos.create` returns the first job instead of creating a second one. You can pass your own key in the request.
 
 ## Known limitations
 
