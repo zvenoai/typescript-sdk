@@ -3,6 +3,7 @@
 Каждая замена обязана найти ровно ожидаемое число мест: если новая версия генератора
 поменяла код, генерация падает, и исправление пересматривают, а не теряют молча.
 """
+import json
 import pathlib
 import re
 import shutil
@@ -53,5 +54,32 @@ replace(
     "core/fetcher/Fetcher.ts",
     'import { requestWithRetries } from "./requestWithRetries.js";',
     'import { requestWithRetries } from "./requestWithRetries.js";\nimport { restoreErrorStatus } from "./restoreErrorStatus.js";',
+    1,
+)
+
+# По User-Agent поддержка узнаёт SDK и версию. Браузеру своё имя не навязываем:
+# CORS такой заголовок не пропускает.
+version = json.loads((ROOT / "package.json").read_text())["version"]
+replace(
+    "BaseClient.ts",
+    "        ...options,\n        logging:",
+    "        ...options,\n"
+    "        headers: isServerRuntime\n"
+    f'            ? mergeHeaders({{ "User-Agent": getUserAgent("zvenoai", "{version}") }}, options?.headers)\n'
+    "            : options?.headers,\n"
+    "        logging:",
+    1,
+)
+replace(
+    "BaseClient.ts",
+    'import * as core from "./core/index.js";\n',
+    'import { mergeHeaders } from "./core/headers.js";\nimport * as core from "./core/index.js";\n'
+    'import { getUserAgent, RUNTIME } from "./core/runtime/index.js";\n',
+    1,
+)
+replace(
+    "BaseClient.ts",
+    "export type AuthOption =",
+    'const isServerRuntime = ["node", "bun", "deno"].includes(RUNTIME.type);\n\nexport type AuthOption =',
     1,
 )

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { version } from '../../package.json';
 import { ZvenoAI, ZvenoAIClient, ZvenoAITimeoutError } from '../../src';
 import { CHAT_COMPLETION, held, MockServer, SSE } from './mock-server';
 
@@ -134,5 +135,14 @@ describe('requests', () => {
     const byFetch = ['host', 'connection', 'accept-language', 'accept-encoding', 'content-length', 'user-agent'];
     const custom = Object.keys(server.last.headers).filter((h) => !byFetch.includes(h) && !h.startsWith('sec-fetch-'));
     expect(custom.filter((h) => !allowed.includes(h) && h !== 'cache-control' && h !== 'pragma')).toEqual([]);
+  });
+
+  it('names the SDK in User-Agent unless the caller sets its own', async () => {
+    server.on('POST', '/v1/chat/completions', CHAT_COMPLETION);
+    await connect().chat.send({ model: 'm/x', messages });
+    expect(server.last.headers['user-agent']).toMatch(new RegExp(`^zvenoai/${version} `));
+    const app = new ZvenoAIClient({ apiKey: 'k', baseUrl: server.url, headers: { 'user-agent': 'my-app/1' } });
+    await app.chat.send({ model: 'm/x', messages });
+    expect(server.last.headers['user-agent']).toBe('my-app/1');
   });
 });
