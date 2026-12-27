@@ -11,7 +11,7 @@ export interface ContainerFileDeleted {
 
 export namespace ContainerFileDeleted {
     export const Object_ = {
-        ContainerFileDeleted: "container.file.deleted",
-    } as const;
-    export type Object_ = (typeof Object_)[keyof typeof Object_];
+            ContainerFileDeleted: "container.file.deleted"
+        } as const;
+    export type Object_ = typeof Object_[keyof typeof Object_];
 }

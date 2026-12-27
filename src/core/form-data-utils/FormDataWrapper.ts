@@ -2,6 +2,8 @@ import { toMultipartDataPart, type Uploadable } from "../../core/file/index.js";
 import { toJson } from "../../core/json.js";
 import { RUNTIME } from "../runtime/index.js";
 
+
+
 interface FormDataRequest<Body> {
     body: Body;
     headers: Record<string, string>;
@@ -30,7 +32,7 @@ export class FormDataWrapper {
     public async appendFile(key: string, value: Uploadable): Promise<void> {
         if (value == null) {
             throw new Error(
-                `File upload for "${key}" received ${value === null ? "null" : "undefined"}. The generated code should not call appendFile with null/undefined — check that optional file fields are guarded before this call.`,
+                `File upload for "${key}" received ${value === null ? "null" : "undefined"}. The generated code should not call appendFile with null/undefined — check that optional file fields are guarded before this call.`
             );
         }
         const { data, filename, contentType } = await toMultipartDataPart(value);
@@ -50,6 +52,7 @@ export class FormDataWrapper {
         };
     }
 }
+
 
 type StreamLike = {
     read?: () => unknown;

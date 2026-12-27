@@ -139,9 +139,10 @@ for file in (SRC / "api").rglob("Client.ts"):
     if not found:
         continue
     text = re.sub(
-        r'^import \* as errors from "(.*)index\.js";\n',
-        r'import { errorForStatus } from "\1errorForStatus.js";\n' + ("\\g<0>" if "errors." in re.sub(r"^import.*", "", text, flags=re.M) else ""),
+        r'^import \{ handleNonStatusCodeError \} from "(.*)handleNonStatusCodeError\.js";\n',
+        r'import { errorForStatus } from "\1errorForStatus.js";\n\g<0>',
         text,
+        count=1,
         flags=re.M,
     )
     file.write_text(text)

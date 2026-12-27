@@ -35,9 +35,9 @@ export namespace ImageParameterSpec {
      * exact — клиент передаёт любой размер «ШxВ» в подтверждённых границах. Ширина и высота — положительные целые числа пикселей.
      */
     export const Type = {
-        Enum: "enum",
-        Range: "range",
-        Exact: "exact",
-    } as const;
-    export type Type = (typeof Type)[keyof typeof Type];
+            Enum: "enum",
+            Range: "range",
+            Exact: "exact"
+        } as const;
+    export type Type = typeof Type[keyof typeof Type];
 }

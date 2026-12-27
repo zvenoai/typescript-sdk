@@ -3,4 +3,6 @@
 /**
  * Тип keyframe: стартовый или финальный кадр
  */
-export type VideoFrameType = string | ("first_frame" | "last_frame");
+export type VideoFrameType = 
+    | string
+    | ("first_frame" | "last_frame");

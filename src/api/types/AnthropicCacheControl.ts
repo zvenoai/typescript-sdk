@@ -14,8 +14,8 @@ export interface AnthropicCacheControl {
 export namespace AnthropicCacheControl {
     /** Срок записи: "5m" (по умолчанию) или "1h" */
     export const Ttl = {
-        FiveM: "5m",
-        OneH: "1h",
-    } as const;
-    export type Ttl = (typeof Ttl)[keyof typeof Ttl];
+            FiveM: "5m",
+            OneH: "1h"
+        } as const;
+    export type Ttl = typeof Ttl[keyof typeof Ttl];
 }

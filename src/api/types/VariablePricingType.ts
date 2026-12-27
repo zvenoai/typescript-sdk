@@ -2,6 +2,6 @@
 
 /** Variable pricing type */
 export const VariablePricingType = {
-    PromptThreshold: "prompt-threshold",
-} as const;
-export type VariablePricingType = (typeof VariablePricingType)[keyof typeof VariablePricingType];
+        PromptThreshold: "prompt-threshold"
+    } as const;
+export type VariablePricingType = typeof VariablePricingType[keyof typeof VariablePricingType];

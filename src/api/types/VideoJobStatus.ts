@@ -3,4 +3,6 @@
 /**
  * Статус job'а (6 значений)
  */
-export type VideoJobStatus = string | ("pending" | "in_progress" | "completed" | "failed" | "cancelled" | "expired");
+export type VideoJobStatus = 
+    | string
+    | ("pending" | "in_progress" | "completed" | "failed" | "cancelled" | "expired");

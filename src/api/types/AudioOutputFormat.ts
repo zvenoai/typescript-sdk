@@ -3,4 +3,6 @@
 /**
  * Формат аудиовывода OpenAI; строка допускает дополнительные форматы провайдеров
  */
-export type AudioOutputFormat = string | ("wav" | "mp3" | "flac" | "opus" | "pcm16" | "aac");
+export type AudioOutputFormat = 
+    | string
+    | ("wav" | "mp3" | "flac" | "opus" | "pcm16" | "aac");
