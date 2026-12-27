@@ -4,6 +4,7 @@
 поменяла код, генерация падает, и исправление пересматривают, а не теряют молча.
 """
 import pathlib
+import re
 import shutil
 import sys
 
@@ -20,6 +21,17 @@ def replace(path: str, old: str, new: str, count: int) -> None:
         sys.exit(f"{path}: expected {count} matches, found {found}: {old!r}")
     file.write_text(text.replace(old, new))
 
+
+# Сгенерированный ключ повтора перекрывал ключ из заголовков клиента: он должен идти раньше них.
+swapped = 0
+for file in (SRC / "api").rglob("Client.ts"):
+    text, found = re.subn(
+        r"(this\._options\?\.headers),(\s*)getIdempotencyHeaders\(\)", r"getIdempotencyHeaders(),\2\1", file.read_text()
+    )
+    file.write_text(text)
+    swapped += found
+if swapped != 17:
+    sys.exit(f"getIdempotencyHeaders: expected 17 matches, found {swapped}")
 
 # Генератор считает концом потока любое событие, где встретилась подстрока [DONE],
 # и обрывает ответ модели, которая написала её в тексте.

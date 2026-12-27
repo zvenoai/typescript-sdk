@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ZvenoAI, ZvenoAIClient } from '../../src';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ZvenoAI, ZvenoAIClient, ZvenoAITimeoutError } from '../../src';
 import { CHAT_COMPLETION, held, MockServer, SSE } from './mock-server';
 
 let server: MockServer;
@@ -94,6 +94,36 @@ describe('requests', () => {
     server.on('POST', '/v1/videos', JOB, 202);
     await connect().videos.create({ model: 'm/x', prompt: 'cat', 'Idempotency-Key': 'order-1' });
     expect(server.last.headers['idempotency-key']).toBe('order-1');
+  });
+
+  it('keeps the idempotency key from client headers', async () => {
+    server.on('POST', '/v1/videos', JOB, 202);
+    const headers = { 'idempotency-key': 'order-2' };
+    await new ZvenoAIClient({ apiKey: 'k', baseUrl: server.url, headers }).videos.create({ model: 'm/x', prompt: 'cat' });
+    expect(server.last.headers['idempotency-key']).toBe('order-2');
+  });
+
+  it.each([
+    { name: 'waits ten minutes by default', options: {}, seconds: 600 },
+    { name: 'follows the timeout of the request', options: { timeoutInSeconds: 5 }, seconds: 5 },
+  ])('$name', async ({ options, seconds }) => {
+    vi.useFakeTimers();
+    try {
+      const hang: typeof fetch = (_url, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+        });
+      const client = new ZvenoAIClient({ apiKey: 'k', baseUrl: server.url, maxRetries: 0, fetch: hang });
+      const settled = vi.fn();
+      const request = client.chat.send({ model: 'm/x', messages }, options).catch(settled);
+      await vi.advanceTimersByTimeAsync(seconds * 1000 - 1);
+      expect(settled).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      await request;
+      expect(settled.mock.calls[0]![0]).toBeInstanceOf(ZvenoAITimeoutError);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('sends only headers the API allows for browsers', async () => {
