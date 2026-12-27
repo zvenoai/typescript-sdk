@@ -149,12 +149,14 @@ try {
 ```ts
 const client = new ZvenoAIClient({
   apiKey: 'sk-...', // по умолчанию ZVENOAI_API_KEY
-  timeoutInSeconds: 60,
+  timeoutInSeconds: 600, // по умолчанию 600
   maxRetries: 2, // повторы при 408, 429 и 5xx
 });
 ```
 
 Вторым аргументом любого метода передаются `{ timeoutInSeconds, maxRetries, abortSignal, headers }`. Сырой ответ с заголовками — `await client.chat.send({...}).withRawResponse()`.
+
+Повтор безопасен для платных запросов: SDK добавляет к каждому POST заголовок `Idempotency-Key`, и повторный `videos.create` вернёт первую задачу, а не создаст вторую. Свой ключ можно передать в запросе.
 
 ## Известные ограничения
 

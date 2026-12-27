@@ -10,5 +10,6 @@ rm -rf build/typescript
 fern generate --local --group typescript --force --version "$(node -p "require('./package.json').version")"
 if [ -f build/typescript/reference.md ]; then mv build/typescript/reference.md REFERENCE.md; fi
 rm -f build/typescript/README.md build/typescript/CONTRIBUTING.md
+python3 -I scripts/patch_generated.py build/typescript
 rm -rf src && mv build/typescript src
 rm -rf build

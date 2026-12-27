@@ -37,10 +37,15 @@ export class Binary {
   ) {}
 }
 
+/** Отказ долгого запроса: HTTP 200, пробелы удержания соединения и тело ошибки. */
+export const held = (body: unknown): Binary =>
+  new Binary(Buffer.from('\n         \n'.repeat(3) + JSON.stringify(body)), 'application/json');
+
 /** Локальный мок-сервер ZvenoAI: записывает запросы и отдаёт заданные ответы. */
 export class MockServer {
   readonly requests: RecordedRequest[] = [];
   private routes = new Map<string, { status: number; body: unknown }>();
+  private once = new Map<string, { status: number; body: unknown }[]>();
   private server: Server;
   url = '';
 
@@ -59,7 +64,8 @@ export class MockServer {
           json: raw && req.headers['content-type']?.includes('json') ? JSON.parse(raw) : undefined,
           raw,
         });
-        const route = this.routes.get(`${req.method} ${u.pathname}`) ?? {
+        const key = `${req.method} ${u.pathname}`;
+        const route = this.once.get(key)?.shift() ?? this.routes.get(key) ?? {
           status: 404,
           body: { error: { code: 404, message: 'not found' } },
         };
@@ -91,6 +97,12 @@ export class MockServer {
 
   on(method: string, path: string, body: unknown, status = 200): void {
     this.routes.set(`${method} ${path}`, { status, body });
+  }
+
+  /** Ответ на один следующий запрос; дальше отвечает маршрут из on(). */
+  onOnce(method: string, path: string, body: unknown, status = 200): void {
+    const key = `${method} ${path}`;
+    this.once.set(key, [...(this.once.get(key) ?? []), { status, body }]);
   }
 
   get last(): RecordedRequest {
