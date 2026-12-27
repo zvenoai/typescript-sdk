@@ -10,8 +10,26 @@ import type * as core from "../../../../../core/index.js";
  */
 export interface RoutesFileUploadMultipart {
     "anthropic-version"?: string;
-    /** Файл до 32 МБ: PDF, текст в UTF-8 или изображение JPEG, PNG, GIF, WebP. Тип определяется по содержимому */
+    /**
+     * Файл до 100 МиБ (104 857 600 байт). Типы: PDF; изображения JPEG, PNG, GIF, WebP;
+     * документы DOCX, XLSX, PPTX; аудио MP3, WAV, FLAC, OGG; текст в UTF-8 (обычный
+     * текст, CSV, JSON, NDJSON, Markdown). Тип определяется по содержимому, а не по
+     * имени файла или заявленному типу; только вид текста (CSV, JSON, NDJSON, Markdown)
+     * берётся из расширения имени: `.csv`, `.json`, `.ndjson`/`.jsonl`, `.md`/`.markdown`
+     */
     file: core.file.Uploadable;
     /** Параметр OpenAI SDK. Принимается с любым значением и не сохраняется */
     purpose?: string;
+    /** Точка отсчёта срока хранения: только `created_at`. Передаётся вместе с `expires_after[seconds]` */
+    "expires_after[anchor]"?: RoutesFileUploadMultipart.ExpiresAfterAnchor;
+    /** Срок хранения в секундах от загрузки: от 3600 (1 час) до 2592000 (30 дней) */
+    "expires_after[seconds]"?: number;
+}
+
+export namespace RoutesFileUploadMultipart {
+    /** Точка отсчёта срока хранения: только `created_at`. Передаётся вместе с `expires_after[seconds]` */
+    export const ExpiresAfterAnchor = {
+        CreatedAt: "created_at",
+    } as const;
+    export type ExpiresAfterAnchor = (typeof ExpiresAfterAnchor)[keyof typeof ExpiresAfterAnchor];
 }

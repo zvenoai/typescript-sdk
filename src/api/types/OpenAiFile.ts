@@ -18,6 +18,8 @@ export interface OpenAiFile {
     purpose: OpenAiFile.Purpose;
     /** Состояние: файл готов сразу после загрузки */
     status: OpenAiFile.Status;
+    /** Когда файл будет удалён, Unix-секунды; `null` без `expires_after` */
+    expires_at: number | null;
 }
 
 export namespace OpenAiFile {

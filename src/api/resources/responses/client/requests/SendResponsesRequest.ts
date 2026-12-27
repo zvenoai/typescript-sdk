@@ -29,13 +29,13 @@ export interface SendResponsesRequest {
     reasoning?: ZvenoAI.ResponsesReasoningConfig;
     /** Метаданные запроса */
     metadata?: Record<string, string>;
-    /** Сохранить ответ для последующего извлечения */
+    /** Ответы не хранятся: допустимо только false, true даёт 400 */
     store?: boolean;
     /** Дополнительные поля ответа (usage, reasoning.encrypted_content, etc.) */
     include?: string[];
-    /** ID предыдущего ответа для multi-turn conversations */
+    /** Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400 */
     previous_response_id?: string;
-    /** Стратегия усечения для длинных контекстов */
+    /** Стратегия усечения. api принимает и строку "auto"/"disabled", как в OpenAI SDK, и объект {type} */
     truncation?: ZvenoAI.ResponsesTruncationConfig;
     /** Идентификатор пользователя */
     user?: string;
@@ -53,4 +53,55 @@ export interface SendResponsesRequest {
      * У ключа с prompt_cache_enabled ставится сервером, если в запросе нет ни одной пометки кэша.
      */
     cache_control?: ZvenoAI.AnthropicCacheControl;
+    /** Разрешить модели несколько вызовов функций за ход */
+    parallel_tool_calls?: boolean;
+    /**
+     * Ключ кэша промпта. Это же id сессии песочницы: запросы с одним ключом попадают в один контейнер учётной записи.
+     * Другие учётные записи этот контейнер не видят, даже назвав тот же ключ
+     */
+    prompt_cache_key?: string | null;
+    /**
+     * Id сессии: держит запросы на одном провайдере ради кэша и задаёт контейнер песочницы (как prompt_cache_key).
+     * Заголовок x-session-id равносилен полю; поле важнее заголовка
+     */
+    session_id?: string;
+    /** Настройки кэша промпта поставщика, передаются как есть */
+    prompt_cache_options?: Record<string, unknown>;
+    /** Стабильный идентификатор конечного пользователя клиента для политик безопасности провайдера */
+    safety_identifier?: string;
+    /** Предел шагов встроенных инструментов за ответ */
+    max_tool_calls?: number;
+    /** Условие остановки встроенных инструментов, передаётся как есть */
+    stop_server_tools_when?: unknown;
+    /** Сколько альтернатив токена вернуть в logprobs (0–20) */
+    top_logprobs?: number;
+    /** Управление контекстом (компакция), передаётся как есть; работает у моделей, которые это поддерживают */
+    context_management?: unknown;
+    /** Модальности ответа, например ["text", "image"] */
+    modalities?: string[];
+    /** Параметры генерации изображения у моделей с выводом картинок, передаются как есть */
+    image_config?: Record<string, unknown>;
+    /** Top-k sampling */
+    top_k?: number;
+    /** Штраф за частоту токенов */
+    frequency_penalty?: number;
+    /** Штраф за присутствие токенов */
+    presence_penalty?: number;
+    /** Стоп-последовательности: строка или массив строк */
+    stop?: SendResponsesRequest.Stop;
+    /** Не поддерживается: фонового режима нет. true даёт 400 */
+    background?: boolean;
+    /** Не поддерживается: диалоги не хранятся. Любое значение, кроме null, даёт 400 */
+    conversation?: unknown;
+    /** Не поддерживается: любое значение, кроме null, даёт 400 */
+    stream_options?: unknown;
+    /** Не поддерживается: сохранённых шаблонов промптов нет. Любое значение, кроме null, даёт 400 */
+    prompt?: unknown;
+}
+
+export namespace SendResponsesRequest {
+    /**
+     * Стоп-последовательности: строка или массив строк
+     */
+    export type Stop = string | string[];
 }

@@ -34,9 +34,16 @@ export class ResponsesClient {
      * - Function calling / tool use
      * - Structured output (JSON schema)
      * - Reasoning (extended thinking)
-     * - Multi-turn conversations (`previous_response_id`)
      * - Мульти-модельный fallback (`models: [...]`)
      * - Настройки выбора провайдера (`provider`)
+     *
+     * Запросы без состояния: ответы и диалоги не хранятся. Многоходовой диалог передаётся целиком в `input`.
+     * 400 до списания: `previous_response_id` (непустой), элементы `item_reference`, `store: true`,
+     * `background: true`, `conversation`, `stream_options`, `prompt`.
+     *
+     * Инструменты: `function`, `custom`, `namespace` (только с функциями внутри) и `web_search`.
+     * Другие типы, в том числе внутри `namespace` и в `tool_choice`, дают 400 до списания.
+     * В массивах `file_ids` допускаются только свои файлы (`file_…`), чужой или неизвестный id — 404.
      *
      * Модель указывается в формате `vendor/model` (например, `openai/gpt-4o`, `anthropic/claude-sonnet-4-20250514`).
      *
@@ -143,9 +150,16 @@ export class ResponsesClient {
      * - Function calling / tool use
      * - Structured output (JSON schema)
      * - Reasoning (extended thinking)
-     * - Multi-turn conversations (`previous_response_id`)
      * - Мульти-модельный fallback (`models: [...]`)
      * - Настройки выбора провайдера (`provider`)
+     *
+     * Запросы без состояния: ответы и диалоги не хранятся. Многоходовой диалог передаётся целиком в `input`.
+     * 400 до списания: `previous_response_id` (непустой), элементы `item_reference`, `store: true`,
+     * `background: true`, `conversation`, `stream_options`, `prompt`.
+     *
+     * Инструменты: `function`, `custom`, `namespace` (только с функциями внутри) и `web_search`.
+     * Другие типы, в том числе внутри `namespace` и в `tool_choice`, дают 400 до списания.
+     * В массивах `file_ids` допускаются только свои файлы (`file_…`), чужой или неизвестный id — 404.
      *
      * Модель указывается в формате `vendor/model` (например, `openai/gpt-4o`, `anthropic/claude-sonnet-4-20250514`).
      *

@@ -109,7 +109,7 @@ const page = await client.models.list({ search: 'claude', model_type: 'chat', so
 for (const m of page.data) console.log(m.id, m.context_length, m.price_in_per_1k, m.price_out_per_1k);
 ```
 
-`model_type`: `chat`, `audio_transcription`, `image_generation`, `video_generation`; без него возвращаются чат и распознавание речи.
+`model_type`: `chat`, `audio_transcription`, `image_generation`, `video_generation`, `embeddings`; без него возвращаются чат и распознавание речи.
 
 ## Другие методы
 
@@ -122,7 +122,8 @@ for (const m of page.data) console.log(m.id, m.context_length, m.price_in_per_1k
 | `client.images.generate()` | Генерация изображений |
 | `client.videos.create()`, `get()`, `getContent()` | Генерация видео |
 | `client.audio.transcribe()` | Распознавание речи |
-| `client.files.upload()`, `list()`, `get()`, `delete()` | Файлы |
+| `client.files.upload()`, `list()`, `get()`, `getContent()`, `delete()` | Файлы |
+| `client.containers.create()`, `list()`, `get()`, `delete()`, `client.containers.files.*` | Контейнеры для инструментов: создание, файлы, перенос результата в Files API |
 | `client.moderations.create()` | Модерация |
 
 Все параметры и типы — в [справочнике](https://github.com/zvenoai/typescript-sdk/blob/main/REFERENCE.md). Типы доступны через пространство имён `ZvenoAI`: `ZvenoAI.ChatCompletionRequest`, `ZvenoAI.ProviderPreferences` и другие.

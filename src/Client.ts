@@ -3,6 +3,7 @@
 import { ActivityClient } from "./api/resources/activity/client/Client.js";
 import { AudioClient } from "./api/resources/audio/client/Client.js";
 import { ChatClient } from "./api/resources/chat/client/Client.js";
+import { ContainersClient } from "./api/resources/containers/client/Client.js";
 import { CreditsClient } from "./api/resources/credits/client/Client.js";
 import { EmbeddingsClient } from "./api/resources/embeddings/client/Client.js";
 import { FilesClient } from "./api/resources/files/client/Client.js";
@@ -30,6 +31,7 @@ export class ZvenoAIClient {
     protected _activity: ActivityClient | undefined;
     protected _audio: AudioClient | undefined;
     protected _chat: ChatClient | undefined;
+    protected _containers: ContainersClient | undefined;
     protected _credits: CreditsClient | undefined;
     protected _embeddings: EmbeddingsClient | undefined;
     protected _files: FilesClient | undefined;
@@ -57,6 +59,10 @@ export class ZvenoAIClient {
 
     public get chat(): ChatClient {
         return (this._chat ??= new ChatClient(this._options));
+    }
+
+    public get containers(): ContainersClient {
+        return (this._containers ??= new ContainersClient(this._options));
     }
 
     public get credits(): CreditsClient {
