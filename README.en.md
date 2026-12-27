@@ -109,7 +109,7 @@ const page = await client.models.list({ search: 'claude', model_type: 'chat', so
 for (const m of page.data) console.log(m.id, m.context_length, m.price_in_per_1k, m.price_out_per_1k);
 ```
 
-`model_type`: `chat`, `audio_transcription`, `image_generation`, `video_generation`; without it you get chat and speech recognition.
+`model_type`: `chat`, `audio_transcription`, `image_generation`, `video_generation`, `embeddings`; without it you get chat and speech recognition.
 
 ## Other methods
 
@@ -122,7 +122,8 @@ for (const m of page.data) console.log(m.id, m.context_length, m.price_in_per_1k
 | `client.images.generate()` | Image generation |
 | `client.videos.create()`, `get()`, `getContent()` | Video generation |
 | `client.audio.transcribe()` | Speech recognition |
-| `client.files.upload()`, `list()`, `get()`, `delete()` | Files |
+| `client.files.upload()`, `list()`, `get()`, `getContent()`, `delete()` | Files |
+| `client.containers.create()`, `list()`, `get()`, `delete()`, `client.containers.files.*` | Tool containers: lifecycle, files, promoting a result to the Files API |
 | `client.moderations.create()` | Moderation |
 
 All parameters and types are in the [reference](https://github.com/zvenoai/typescript-sdk/blob/main/REFERENCE.md). Types live in the `ZvenoAI` namespace: `ZvenoAI.ChatCompletionRequest`, `ZvenoAI.ProviderPreferences` and so on.

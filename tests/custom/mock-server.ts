@@ -7,6 +7,8 @@ export interface RecordedRequest {
   query: URLSearchParams;
   headers: Record<string, string | string[] | undefined>;
   json: any;
+  /** Тело как есть; для multipart json не заполняется. */
+  raw: string;
 }
 
 /** Ответ сервера в виде потока событий. */
@@ -25,6 +27,14 @@ export class SSE {
     }
     return this.events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join('') + 'data: [DONE]\n\n';
   }
+}
+
+/** Ответ сервера с двоичным телом. */
+export class Binary {
+  constructor(
+    readonly data: Buffer,
+    readonly contentType: string,
+  ) {}
 }
 
 /** Локальный мок-сервер ZvenoAI: записывает запросы и отдаёт заданные ответы. */
@@ -46,7 +56,8 @@ export class MockServer {
           path: u.pathname,
           query: u.searchParams,
           headers: req.headers,
-          json: raw ? JSON.parse(raw) : undefined,
+          json: raw && req.headers['content-type']?.includes('json') ? JSON.parse(raw) : undefined,
+          raw,
         });
         const route = this.routes.get(`${req.method} ${u.pathname}`) ?? {
           status: 404,
@@ -55,6 +66,11 @@ export class MockServer {
         if (route.body instanceof SSE) {
           res.writeHead(route.status, { 'content-type': 'text/event-stream' });
           res.end(route.body.encode());
+          return;
+        }
+        if (route.body instanceof Binary) {
+          res.writeHead(route.status, { 'content-type': route.body.contentType });
+          res.end(route.body.data);
           return;
         }
         res.writeHead(route.status, { 'content-type': 'application/json' });

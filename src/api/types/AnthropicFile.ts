@@ -10,7 +10,14 @@ export interface AnthropicFile {
     type: AnthropicFile.Type;
     /** Имя файла */
     filename: string;
-    /** MIME-тип, определённый по содержимому: `application/pdf`, `text/plain`, `image/jpeg`, `image/png`, `image/gif`, `image/webp` */
+    /**
+     * MIME-тип, определённый по содержимому: `application/pdf`; `image/jpeg`, `image/png`,
+     * `image/gif`, `image/webp`; `application/vnd.openxmlformats-officedocument.wordprocessingml.document`,
+     * `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`,
+     * `application/vnd.openxmlformats-officedocument.presentationml.presentation`;
+     * `audio/mpeg`, `audio/wav`, `audio/flac`, `audio/ogg`; `text/plain`, `text/csv`,
+     * `text/markdown`, `application/json`, `application/x-ndjson` (вид текста — по расширению имени)
+     */
     mime_type: string;
     /** Размер в байтах */
     size_bytes: number;

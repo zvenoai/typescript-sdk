@@ -152,6 +152,14 @@ export class FilesClient {
             _body.append("purpose", request.purpose);
         }
 
+        if (request["expires_after[anchor]"] != null) {
+            _body.append("expires_after[anchor]", request["expires_after[anchor]"]);
+        }
+
+        if (request["expires_after[seconds]"] != null) {
+            _body.append("expires_after[seconds]", request["expires_after[seconds]"]?.toString());
+        }
+
         const _maybeEncodedRequest = await _body.getRequest();
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -362,5 +370,78 @@ export class FilesClient {
         }
 
         return handleNonStatusCodeError(_response.error, _response.rawResponse, "DELETE", "/v1/files/{file_id}");
+    }
+
+    /**
+     * Возвращает содержимое файла потоком. Скачать можно только файл, созданный
+     * сервисом; загруженный клиентом файл получает 400.
+     *
+     * @throws {@link ZvenoAI.BadRequestError}
+     * @throws {@link ZvenoAI.UnauthorizedError}
+     * @throws {@link ZvenoAI.NotFoundError}
+     * @throws {@link ZvenoAI.BadGatewayError}
+     * @throws {@link errors.ZvenoAIError}
+     * @throws {@link errors.ZvenoAITimeoutError}
+     */
+    public getContent(
+        request: ZvenoAI.GetContentFilesRequest,
+        requestOptions?: FilesClient.RequestOptions,
+    ): core.HttpResponsePromise<core.BinaryResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__getContent(request, requestOptions));
+    }
+
+    private async __getContent(
+        request: ZvenoAI.GetContentFilesRequest,
+        requestOptions?: FilesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<core.BinaryResponse>> {
+        const { file_id: fileId, "anthropic-version": anthropicVersion } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({ "anthropic-version": anthropicVersion }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher<core.BinaryResponse>({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.ZvenoAIEnvironment.Production,
+                `v1/files/${core.url.encodePathParam(fileId, errors.ZvenoAIError)}/content`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            responseType: "binary-response",
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new ZvenoAI.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                case 401:
+                    throw new ZvenoAI.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new ZvenoAI.NotFoundError(_response.error.body as unknown, _response.rawResponse);
+                case 502:
+                    throw new ZvenoAI.BadGatewayError(_response.error.body as unknown, _response.rawResponse);
+                default:
+                    throw new errors.ZvenoAIError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/v1/files/{file_id}/content");
     }
 }

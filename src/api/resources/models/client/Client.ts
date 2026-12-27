@@ -28,7 +28,7 @@ export class ModelsClient {
      *
      * Поддерживает:
      * - Поиск по названию, вендору и описанию (`search`)
-     * - Фильтрацию по типу модели (`model_type`: chat, audio_transcription, video_generation, image_generation)
+     * - Фильтрацию по типу модели (`model_type`: chat, audio_transcription, video_generation, image_generation, embeddings)
      * - Фильтрацию по выходным модальностям (`output_modality`: text, image, audio, embeddings, video)
      * - Гибкую сортировку (по цене, контексту, рейтингу и др.)
      * - Пагинацию

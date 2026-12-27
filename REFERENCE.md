@@ -314,6 +314,267 @@ await client.chat.send({});
 </dl>
 </details>
 
+## Containers
+<details><summary><code>client.containers.<a href="/src/api/resources/containers/client/Client.ts">list</a>({ ...params }) -> ZvenoAI.ContainerList</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Возвращает контейнеры учётной записи, созданные через `POST /v1/containers`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.containers.list();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ZvenoAI.ListContainersRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ContainersClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.<a href="/src/api/resources/containers/client/Client.ts">create</a>({ ...params }) -> ZvenoAI.Container</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Создаёт контейнер.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.containers.create({
+    name: "name"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ZvenoAI.CreateContainerRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ContainersClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.<a href="/src/api/resources/containers/client/Client.ts">get</a>({ ...params }) -> ZvenoAI.Container</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Возвращает контейнер.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.containers.get({
+    container_id: "container_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ZvenoAI.GetContainersRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ContainersClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.<a href="/src/api/resources/containers/client/Client.ts">delete</a>({ ...params }) -> ZvenoAI.ContainerDeleted</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Удаляет контейнер: дальше он и его файлы недоступны клиенту (404 в ручках
+контейнера и в `/v1/responses`). Песочницу поставщик удаляет сам, через
+30 дней после последнего использования.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.containers.delete({
+    container_id: "container_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ZvenoAI.DeleteContainersRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ContainersClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Credits
 <details><summary><code>client.credits.<a href="/src/api/resources/credits/client/Client.ts">get</a>() -> ZvenoAI.CreditsResponse</code></summary>
 <dl>
@@ -764,6 +1025,72 @@ await client.files.delete({
 <dd>
 
 **request:** `ZvenoAI.DeleteFilesRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `FilesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.files.<a href="/src/api/resources/files/client/Client.ts">getContent</a>({ ...params }) -> core.BinaryResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Возвращает содержимое файла потоком. Скачать можно только файл, созданный
+сервисом; загруженный клиентом файл получает 400.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.files.getContent({
+    file_id: "file_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ZvenoAI.GetContentFilesRequest` 
     
 </dd>
 </dl>
@@ -1254,7 +1581,7 @@ await client.messages.send({
 
 Поддерживает:
 - Поиск по названию, вендору и описанию (`search`)
-- Фильтрацию по типу модели (`model_type`: chat, audio_transcription, video_generation, image_generation)
+- Фильтрацию по типу модели (`model_type`: chat, audio_transcription, video_generation, image_generation, embeddings)
 - Фильтрацию по выходным модальностям (`output_modality`: text, image, audio, embeddings, video)
 - Гибкую сортировку (по цене, контексту, рейтингу и др.)
 - Пагинацию
@@ -1549,9 +1876,16 @@ await client.rerank.rerank({
 - Function calling / tool use
 - Structured output (JSON schema)
 - Reasoning (extended thinking)
-- Multi-turn conversations (`previous_response_id`)
 - Мульти-модельный fallback (`models: [...]`)
 - Настройки выбора провайдера (`provider`)
+
+Запросы без состояния: ответы и диалоги не хранятся. Многоходовой диалог передаётся целиком в `input`.
+400 до списания: `previous_response_id` (непустой), элементы `item_reference`, `store: true`,
+`background: true`, `conversation`, `stream_options`, `prompt`.
+
+Инструменты: `function`, `custom`, `namespace` (только с функциями внутри) и `web_search`.
+Другие типы, в том числе внутри `namespace` и в `tool_choice`, дают 400 до списания.
+В массивах `file_ids` допускаются только свои файлы (`file_…`), чужой или неизвестный id — 404.
 
 Модель указывается в формате `vendor/model` (например, `openai/gpt-4o`, `anthropic/claude-sonnet-4-20250514`).
 
@@ -1631,9 +1965,16 @@ for await (const item of response) {
 - Function calling / tool use
 - Structured output (JSON schema)
 - Reasoning (extended thinking)
-- Multi-turn conversations (`previous_response_id`)
 - Мульти-модельный fallback (`models: [...]`)
 - Настройки выбора провайдера (`provider`)
+
+Запросы без состояния: ответы и диалоги не хранятся. Многоходовой диалог передаётся целиком в `input`.
+400 до списания: `previous_response_id` (непустой), элементы `item_reference`, `store: true`,
+`background: true`, `conversation`, `stream_options`, `prompt`.
+
+Инструменты: `function`, `custom`, `namespace` (только с функциями внутри) и `web_search`.
+Другие типы, в том числе внутри `namespace` и в `tool_choice`, дают 400 до списания.
+В массивах `file_ids` допускаются только свои файлы (`file_…`), чужой или неизвестный id — 404.
 
 Модель указывается в формате `vendor/model` (например, `openai/gpt-4o`, `anthropic/claude-sonnet-4-20250514`).
 
@@ -1931,6 +2272,410 @@ await client.videos.getContent({
 <dd>
 
 **requestOptions:** `VideosClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Containers Files
+<details><summary><code>client.containers.files.<a href="/src/api/resources/containers/resources/files/client/Client.ts">list</a>({ ...params }) -> ZvenoAI.ContainerFileList</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Возвращает файлы контейнера.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.containers.files.list({
+    container_id: "container_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ZvenoAI.containers.ListFilesRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `FilesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.files.<a href="/src/api/resources/containers/resources/files/client/Client.ts">upload</a>({ ...params }) -> ZvenoAI.ContainerFile</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Добавляет файл в контейнер: новый файл (multipart `file`) сохраняется в Files
+API учётной записи (лимиты Files API), либо берётся свой `file_id`. Файл
+появится в домашнем каталоге при следующем запросе с этим контейнером под
+именем `<последние 8 символов id>-<имя файла>`; до этого его нет в списке
+файлов контейнера. Только для контейнеров, созданных через `POST /v1/containers`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.containers.files.upload({
+    container_id: "container_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ZvenoAI.containers.RoutesContainerFileUploadMultipart` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `FilesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.files.<a href="/src/api/resources/containers/resources/files/client/Client.ts">get</a>({ ...params }) -> ZvenoAI.ContainerFile</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Возвращает метаданные файла контейнера.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.containers.files.get({
+    container_id: "container_id",
+    file_id: "file_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ZvenoAI.containers.GetFilesRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `FilesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.files.<a href="/src/api/resources/containers/resources/files/client/Client.ts">delete</a>({ ...params }) -> ZvenoAI.ContainerFileDeleted</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Скрывает файл: он пропадает из списка и метаданных, содержимое больше не
+отдаётся. Удалить файл внутри песочницы поставщик не даёт: модель видит его,
+пока он не истечёт (30 дней после последнего использования контейнера).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.containers.files.delete({
+    container_id: "container_id",
+    file_id: "file_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ZvenoAI.containers.DeleteFilesRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `FilesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.files.<a href="/src/api/resources/containers/resources/files/client/Client.ts">getContent</a>({ ...params }) -> core.BinaryResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Отдаёт содержимое файла контейнера потоком.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.containers.files.getContent({
+    container_id: "container_id",
+    file_id: "file_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ZvenoAI.containers.GetContentFilesRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `FilesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.files.<a href="/src/api/resources/containers/resources/files/client/Client.ts">promote</a>({ ...params }) -> ZvenoAI.OpenAiFile</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Сохраняет копию файла контейнера в Files API учётной записи. Новый файл
+(`file_…`) можно скачать через `GET /v1/files/{file_id}/content` и подключать
+к запросам. Копия входит в лимиты Files API (100 файлов и 500 МБ на учётную
+запись, превышение — 400).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.containers.files.promote({
+    container_id: "container_id",
+    file_id: "file_id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ZvenoAI.containers.PromoteFilesRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `FilesClient.RequestOptions` 
     
 </dd>
 </dl>
