@@ -154,11 +154,6 @@ async function getHeaders(args: Fetcher.Args): Promise<Headers> {
     return newHeaders;
 }
 
-function isJsonContentType(contentType: string | null): boolean {
-    const mediaType = contentType?.split(";")[0]?.trim().toLowerCase() ?? "";
-    return mediaType === "application/json" || mediaType === "text/json" || mediaType.endsWith("+json");
-}
-
 export async function fetcherImpl<R = unknown>(args: Fetcher.Args): Promise<APIResponse<R, Fetcher.Error>> {
     let url = args.url;
     if (args.queryString != null && args.queryString.length > 0) {
@@ -227,12 +222,14 @@ export async function fetcherImpl<R = unknown>(args: Fetcher.Args): Promise<APIR
                 logger.debug("HTTP request succeeded", metadata);
             }
             const body = await getResponseBody(response, args.responseType);
-            // Only a body the server labelled as JSON is an error here; void endpoints may return plain text.
-            if (
-                isResponseBodyError(body) &&
-                body.error.reason === "non-json" &&
-                isJsonContentType(response.headers.get("Content-Type"))
-            ) {
+            if (body === undefined) {
+                return {
+                    ok: false,
+                    error: { reason: "non-json", statusCode: response.status, rawBody: "" },
+                    rawResponse: toRawResponse(response),
+                };
+            }
+            if (isResponseBodyError(body)) {
                 return {
                     ok: false,
                     error: body.error,

@@ -164,3 +164,26 @@ replace(
     'import { errorForStatus } from "./errorForStatus.js";\nimport * as errors from "./index.js";\n',
     1,
 )
+
+# Страница HTML с кодом 200 (например, от прокси) возвращалась как результат {"ok": false, ...},
+# а пустое тело как undefined. Методов без ответа в API нет, поэтому не JSON всегда ошибка.
+fetcher = SRC / "core/fetcher/Fetcher.ts"
+text, found = re.subn(
+    r"( +)// Only a body the server labelled as JSON is an error here[^\n]*\n\s*if \(\s*isResponseBodyError\(body\) &&\s*"
+    r'body\.error\.reason === "non-json" &&\s*isJsonContentType\(response\.headers\.get\("Content-Type"\)\)\s*\) \{',
+    r"\1if (body === undefined) {\n"
+    r"\1    return {\n"
+    r"\1        ok: false,\n"
+    r'\1        error: { reason: "non-json", statusCode: response.status, rawBody: "" },\n'
+    r"\1        rawResponse: toRawResponse(response),\n"
+    r"\1    };\n"
+    r"\1}\n"
+    r"\1if (isResponseBodyError(body)) {",
+    fetcher.read_text(),
+)
+if found != 1:
+    sys.exit(f"response body check: expected 1 match, found {found}")
+text, found = re.subn(r"function isJsonContentType\(.*?\n\}\n\n", "", text, flags=re.S)
+if found != 1:
+    sys.exit(f"isJsonContentType: expected 1 match, found {found}")
+fetcher.write_text(text)
