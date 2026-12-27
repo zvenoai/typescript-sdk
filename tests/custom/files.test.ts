@@ -28,6 +28,15 @@ const CONTAINER_FILE = {
   path: '/home/a.txt',
   source: 'user',
 };
+const CONTAINER = {
+  id: 'cntr_1',
+  object: 'container',
+  name: 'report',
+  created_at: 1,
+  status: 'expired',
+  last_active_at: 1,
+  expires_after: { anchor: 'last_active_at', minutes: 20 },
+};
 
 /** Поля multipart-тела: имя поля → заголовки и значение части. */
 function formParts(raw: string): Record<string, string> {
@@ -63,15 +72,7 @@ describe('files and containers', () => {
   });
 
   it('creates a container, adds an existing file and promotes a result', async () => {
-    server.on('POST', '/v1/containers', {
-      id: 'cntr_1',
-      object: 'container',
-      name: 'report',
-      created_at: 1,
-      status: 'expired',
-      last_active_at: 1,
-      expires_after: { anchor: 'last_active_at', minutes: 20 },
-    });
+    server.on('POST', '/v1/containers', CONTAINER);
     server.on('POST', '/v1/containers/cntr_1/files', CONTAINER_FILE);
     server.on('POST', '/v1/containers/cntr_1/files/cfile_1/promote', FILE);
 
@@ -96,5 +97,26 @@ describe('files and containers', () => {
     expect(Object.fromEntries(server.last.query)).toEqual({ limit: '1', after: 'cfile_0' });
     expect(page.has_more).toBe(true);
     await expect(client.containers.get({ container_id: 'cntr_2' })).rejects.toBeInstanceOf(ZvenoAI.NotFoundError);
+  });
+
+  it('reads and deletes containers and their files at the right URLs', async () => {
+    const data = Buffer.from([0, 255, 10, 13, 128]);
+    const file = { container_id: 'cntr_1', file_id: 'cfile_1' };
+    server.on('GET', '/v1/containers', { object: 'list', data: [CONTAINER], has_more: false });
+    server.on('GET', '/v1/containers/cntr_1/files/cfile_1', CONTAINER_FILE);
+    server.on('GET', '/v1/containers/cntr_1/files/cfile_1/content', new Binary(data, 'image/png'));
+    server.on('DELETE', '/v1/containers/cntr_1/files/cfile_1', {
+      id: 'cfile_1',
+      object: 'container.file.deleted',
+      deleted: true,
+    });
+    server.on('DELETE', '/v1/containers/cntr_1', { id: 'cntr_1', object: 'container.deleted', deleted: true });
+
+    expect((await client.containers.list()).data.map((container) => container.id)).toEqual(['cntr_1']);
+    expect((await client.containers.files.get(file)).path).toBe('/home/a.txt');
+    const content = await client.containers.files.getContent(file);
+    expect(Buffer.from(await content.arrayBuffer())).toEqual(data);
+    expect((await client.containers.files.delete(file)).deleted).toBe(true);
+    expect((await client.containers.delete({ container_id: 'cntr_1' })).deleted).toBe(true);
   });
 });
